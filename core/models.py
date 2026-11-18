@@ -59,9 +59,12 @@ class HFBackend:
                 if quantization == "4bit" else BitsAndBytesConfig(load_in_8bit=True))
         try:
             self.model = AutoModelForCausalLM.from_pretrained(model, **kw)
-        except ValueError:                               # multimodais (Gemma) -> classe image-text-to-text
+        except ValueError as err:                        # multimodais (Gemma) -> classe image-text-to-text
             from transformers import AutoModelForImageTextToText
-            self.model = AutoModelForImageTextToText.from_pretrained(model, **kw)
+            try:
+                self.model = AutoModelForImageTextToText.from_pretrained(model, **kw)
+            except ValueError:
+                raise err from None                      # não era multimodal: mostra o erro original
         self.model.eval()
         self._report_devices()
 
