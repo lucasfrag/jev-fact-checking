@@ -15,9 +15,10 @@
 #   não estiver baixado, rode com HF_HUB_OFFLINE=0 na primeira vez.
 # - Nada de `ps`/`pgrep`: ler /proc/<pid>/cmdline de um processo alocando memória trava os dois no kernel do WSL.
 # - Fase 1 = datasets menores (todos os modelos); fase 2 = FEVER (9.908 claims, o mais demorado).
-# - Cada execução retoma de onde parou (predictions.jsonl); em falha, tenta de novo até MAX_TRIES vezes.
-# - Se o processo morrer por segfault (código 139) 2 vezes seguidas, para tudo: é o driver da GPU quebrado
-#   (em 18/11 toda geração na GPU dava segfault dentro do libcuda.so; resolve reiniciando o Windows).
+# - Segfaults intermitentes: nesta máquina o driver da NVIDIA no WSL dá segfault de vez em quando dentro do
+#   libcuda.so (crônico desde pelo menos 10/2026; ver scripts do mestrado), quase sempre na 1ª geração do processo.
+#   Estratégia (a mesma do mestrado): checkpoint a cada CHUNK claims e relançar. Em falha, tenta de novo até
+#   MAX_TRIES vezes; só desiste do script inteiro depois de MAX_SEGV segfaults seguidos sem nenhum progresso.
 set -u
 cd "$(dirname "$0")/.."
 export HF_HOME=${HF_HOME:-"/mnt/d/Projetos WSL/hf-cache"} HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-1} TOKENIZERS_PARALLELISM=false
@@ -28,8 +29,10 @@ BIG=${BIG-"fever"}
 QUANT=${QUANT-8bit}
 BATCH=${BATCH-8}
 LIMIT=${LIMIT:-}
-MAX_TRIES=${MAX_TRIES:-3}
-RETRY_SLEEP=${RETRY_SLEEP:-60}
+CHUNK=${CHUNK:-32}                       # claims por checkpoint (o que se perde num segfault)
+MAX_TRIES=${MAX_TRIES:-25}
+MAX_SEGV=${MAX_SEGV:-12}
+RETRY_SLEEP=${RETRY_SLEEP:-30}
 GPU_FREE_MB=${GPU_FREE_MB:-3000}          # só começa um modelo com a GPU abaixo disso (outros jobs usando?)
 mkdir -p logs
 LOG=logs/overnight.log
@@ -56,7 +59,10 @@ EXTRA=()
 [ -n "$QUANT" ] && EXTRA+=(--quantization "$QUANT")
 [ -n "$BATCH" ] && EXTRA+=(--batch-size "$BATCH")
 [ -n "$LIMIT" ] && EXTRA+=(--limit "$LIMIT")
+EXTRA+=(--chunk-size "$CHUNK")
 SEGFAULTS=0
+
+progress() { cat results/"$1"/*/*/predictions.jsonl 2>/dev/null | wc -l; }   # predições já gravadas do modelo
 
 run_model() {   # run_model <modelo> <datasets...>
   local m=$1; shift
@@ -64,15 +70,18 @@ run_model() {   # run_model <modelo> <datasets...>
   for try in $(seq 1 "$MAX_TRIES"); do
     wait_gpu
     say "início $m [$*] (tentativa $try)"
+    local before after
+    before=$(progress "$tag")
     "$PY" main.py --model "$m" "${EXTRA[@]}" --datasets "$@" >> "logs/$tag.log" 2>&1
     rc=$?
-    if [ $rc -eq 0 ]; then say "fim $m [$*]: ok"; SEGFAULTS=0; return 0; fi
-    say "fim $m [$*]: falhou (código $rc); ver logs/$tag.log"
+    after=$(progress "$tag")
+    if [ "$after" -gt "$before" ]; then SEGFAULTS=0; fi      # houve progresso: zera a contagem
+    if [ $rc -eq 0 ]; then say "fim $m [$*]: ok"; return 0; fi
+    say "fim $m [$*]: falhou (código $rc) com $((after - before)) predições novas; ver logs/$tag.log"
     if [ $rc -eq 139 ]; then
       SEGFAULTS=$((SEGFAULTS + 1))
-      if [ $SEGFAULTS -ge 2 ]; then
-        say "=== ABORTADO: $SEGFAULTS segfaults seguidos (driver da GPU). Reinicie o Windows e rode de novo:"
-        say "    o que já foi feito é reaproveitado."
+      if [ $SEGFAULTS -ge "$MAX_SEGV" ]; then
+        say "=== ABORTADO: $SEGFAULTS segfaults seguidos. Rode de novo depois; o que já foi feito é reaproveitado."
         exit 2
       fi
     fi
