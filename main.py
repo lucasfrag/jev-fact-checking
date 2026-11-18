@@ -72,6 +72,10 @@ def main():
     ap.add_argument("--output-format", default=OUTPUT_FORMAT, choices=["justification", "label_only"])
     ap.add_argument("--no-metadata", action="store_true", help="não inclui speaker/data no prompt")
     ap.add_argument("--chunk-size", type=int, default=CHUNK_SIZE)
+    ap.add_argument("--quantization", choices=["4bit", "8bit"], default=None,
+                    help="só modelos locais (hf): carrega quantizado (bitsandbytes), p/ GPUs de até ~16 GB. "
+                         "Os resultados vão para results/<modelo>-<quant>/, separados dos de bf16")
+    ap.add_argument("--batch-size", type=int, default=None, help="só modelos locais (hf): claims por lote na GPU")
     ap.add_argument("--overwrite", action="store_true", help="ignora predições já salvas")
     ap.add_argument("--show-prompt", action="store_true", help="imprime 1 prompt por dataset e sai")
     ap.add_argument("--list", action="store_true", help="lista modelos e datasets e sai")
@@ -107,8 +111,18 @@ def main():
     if args.model not in MODELS:
         ap.error(f"modelo '{args.model}' não está em MODELS ({', '.join(MODELS)})")
 
+    model_tag, model_cfg = args.model, dict(MODELS[args.model])
+    if args.quantization or args.batch_size:
+        if model_cfg["backend"] != "hf":
+            ap.error("--quantization/--batch-size só valem para modelos locais (backend hf)")
+        if args.batch_size:
+            model_cfg["batch_size"] = args.batch_size
+        if args.quantization:
+            model_cfg["quantization"] = args.quantization
+            model_tag = f"{args.model}-{args.quantization}"   # não mistura com os resultados em bf16
+
     from core.runner import run
-    results = run(args.model, MODELS[args.model], args.datasets, splits=splits, limit=args.limit,
+    results = run(model_tag, model_cfg, args.datasets, splits=splits, limit=args.limit,
                   seed=args.seed, output_format=args.output_format, include_metadata=include_metadata,
                   chunk_size=args.chunk_size, overwrite=args.overwrite)
 

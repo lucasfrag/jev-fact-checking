@@ -6,3 +6,6 @@ results/
 
 # dados: gerados por `python download_data.py` (não redistribuímos os datasets)
 benchmarks/*/data/
+
+# logs do scripts/run_local_overnight.sh
+logs/

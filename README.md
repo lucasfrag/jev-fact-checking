@@ -74,6 +74,24 @@ python main.py --model llama3.1-8b            # todos os DATASETS, splits comple
 for m in llama3.1-8b qwen3-8b gemma4-e4b deepseek-r1-8b; do python main.py --model $m; done
 ```
 
+### Rodar todos os modelos locais em sequência
+
+`scripts/run_local_overnight.sh` roda os modelos locais um por vez, com log em `logs/overnight.log`.
+Primeiro roda os 4 datasets menores para todos os modelos e depois o FEVER. Cada execução retoma de onde
+parou. Se der segfault 2 vezes seguidas, o script para, porque isso indica um driver de GPU quebrado.
+
+```bash
+nohup bash scripts/run_local_overnight.sh > /dev/null 2>&1 &
+```
+
+```bash
+CUDA_VISIBLE_DEVICES=2 QUANT= BATCH=16 nohup bash scripts/run_local_overnight.sh > /dev/null 2>&1 &
+```
+
+O primeiro comando é para uma GPU de 16 GB, em 8-bit (o padrão). O segundo é para o servidor, em bf16.
+Por padrão o script roda com `HF_HUB_OFFLINE=1`, para não alterar um cache do HF compartilhado com outros
+projetos. Se o modelo ainda não estiver baixado, use `HF_HUB_OFFLINE=0` na primeira vez.
+
 - Configuração padrão no topo de `main.py`: `MODEL`, `DATASETS`, `SPLITS`, `LIMIT`, `OUTPUT_FORMAT`...
 - `--limit N` usa uma amostra aleatória fixa (`--seed`). Todos os modelos veem os mesmos claims.
 - **Retomável**: se cair, rode o mesmo comando de novo. O que já tem saída é reaproveitado e o que
@@ -99,8 +117,10 @@ Todos sem modo raciocínio (veredito direto).
 | `mock` | — | rótulos aleatórios, para testar o pipeline |
 
 - **Memória**: um 8B em bf16 ocupa ~16 GB + o KV cache do lote. Se der OOM, o backend reduz o
-  `batch_size` sozinho. Também dá para fixar um `batch_size` menor ou usar `quantization="8bit"`/`"4bit"`
-  (precisa de `bitsandbytes`) na entrada do modelo em `MODELS`. Com GPU grande, aumente o `batch_size`.
+  `batch_size` sozinho. Com GPU grande, aumente o `batch_size` (`--batch-size 32`).
+  - Em GPUs de até ~16 GB, use `--quantization 4bit` (ou `8bit`; precisa de `bitsandbytes`). Os
+    resultados vão para `results/<modelo>-4bit/`, separados dos de bf16. Isso importa: quantizar muda
+    um pouco as respostas, então não misture as duas condições na mesma tabela do artigo.
 - **Jev (API do TypeSafe)**: o Jev ([docs](https://docs.typesafe.ai)) é um modelo "System One". Ele
   não gera texto: responde perguntas tipadas. Exporte a chave antes (`export TYPESAFE_API_KEY=...`;
   pega no [console](https://console.typesafe.ai/keys)). Ele não usa GPU.
