@@ -140,7 +140,9 @@ class OpenAIBackend:
     Parâmetros que o modelo não aceitar (ex.: `temperature` em modelos de raciocínio) são removidos
     automaticamente na 1ª recusa, com aviso, e a requisição é refeita sem eles."""
 
-    OPTIONAL = ("temperature", "seed", "reasoning_effort")
+    # Podem ser removidos se o modelo recusar (não mudam o experimento de forma relevante).
+    # `reasoning_effort` NÃO: removê-lo faria o modelo raciocinar no nível padrão sem ninguém perceber.
+    OPTIONAL = ("temperature", "seed")
 
     def __init__(self, model: str, api_key_env: str = "OPENAI_API_KEY", base_url: Optional[str] = None,
                  temperature: float = 0.0, max_tokens: int = 512, seed: Optional[int] = 0,
@@ -190,6 +192,11 @@ class OpenAIBackend:
                         self.usage["completion_tokens"] += r.usage.completion_tokens or 0
                 return r.choices[0].message.content or ""
             except openai.BadRequestError as e:
+                if "reasoning_effort" in self.params and re.search(r"reasoning[._]effort", str(e), re.I):
+                    raise RuntimeError(
+                        f"o modelo '{self.model}' não aceita reasoning_effort="
+                        f"'{self.params['reasoning_effort']}'. Ajuste em MODELS (main.py); "
+                        f"'none' só existe no gpt-6-luna e no gpt-6.1-terra. Erro da API: {str(e)[:200]}") from None
                 if self._drop_unsupported(e):
                     continue                             # refaz sem o parâmetro (não conta tentativa)
                 print(f"    erro 400 da API (exemplo pulado): {str(e)[:200]}", flush=True)

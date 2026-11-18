@@ -118,8 +118,20 @@ Todos sem modo raciocínio (veredito direto).
 - **ChatGPT (API)**: exporte a chave antes de rodar (`export OPENAI_API_KEY=...`). A chave nunca vai
   para o código. Requisições em paralelo (`concurrency=8`), com novas tentativas em rate limit, timeout
   ou erro 5xx.
-  - Os modelos atuais da OpenAI são de raciocínio. `reasoning_effort="none"` desliga o raciocínio, como
-    nos modelos locais. Isso só existe no `gpt-6-luna` (o mais barato) e no `gpt-6.1-terra`.
+  - Para usar outro modelo, troque `model` na entrada ou crie outra. Já existem `chatgpt` (`gpt-6-luna`)
+    e `chatgpt-terra` (`gpt-6.1-terra`). Os modelos atuais da OpenAI são de raciocínio:
+
+    | modelo | entrada / saída (US$ por milhão de tokens) | sem raciocínio (`reasoning_effort="none"`)? |
+    |---|---|---|
+    | `gpt-6-luna` | 0,10 / 0,50 | sim |
+    | `gpt-6.1-terra` | 1 / 5 | sim |
+    | `gpt-6.2-sol` | 2 / 10 | não, mínimo `low` |
+    | `gpt-6.2-astra` | 8 / 40 | não, mínimo `low` |
+
+    Com Sol/Astra o modelo raciocina antes de responder, o que muda a comparação com os modelos locais
+    (que rodam sem raciocínio). O raciocínio também consome o limite da resposta, então use `max_tokens`
+    maior (ex.: 4096). Se o modelo recusar o `reasoning_effort` configurado, a execução **para com erro**
+    em vez de seguir com o raciocínio padrão.
   - Se o modelo recusar `temperature`/`seed`, o parâmetro é removido automaticamente (com aviso no log).
   - Cobra por token: teste com `--limit` antes. O `metrics.json` registra os tokens gastos em `api_usage`.
 - **DeepSeek**: não existe DeepSeek-V3.1 de ~8B (o V3.1 tem 671B). Os DeepSeek de 8B são os destilados

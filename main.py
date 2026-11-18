@@ -39,9 +39,13 @@ MODELS = {
                            empty_think=True, merge_system=True),
 
     # ChatGPT pela API da OpenAI: exporte OPENAI_API_KEY antes de rodar (custa por token; use --limit para testar).
-    # Os modelos atuais são de raciocínio; reasoning_effort="none" = sem raciocínio, como os modelos locais.
-    # "none" só existe no gpt-6-luna e no gpt-6.1-terra. Para outro modelo, troque o `model`.
+    # Para outro modelo, troque `model` ou crie outra entrada. Os modelos atuais são de raciocínio:
+    #   gpt-6-luna, gpt-6.1-terra      -> aceitam reasoning_effort="none" (sem raciocínio, como os modelos locais)
+    #   gpt-6.2-sol, gpt-6.2-astra     -> mínimo "low" (raciocinam); use max_tokens maior (ex.: 4096), pois
+    #                                     o raciocínio consome o limite de tokens da resposta
     "chatgpt": dict(backend="openai", model="gpt-6-luna", reasoning_effort="none", concurrency=8),
+    "chatgpt-terra": dict(backend="openai", model="gpt-6.1-terra", reasoning_effort="none", concurrency=8),
+    # exemplo com raciocínio: dict(backend="openai", model="gpt-6.2-sol", reasoning_effort="low", max_tokens=4096)
 
     # pipeline sem modelo (rótulos aleatórios), para testar
     "mock": dict(backend="mock"),
