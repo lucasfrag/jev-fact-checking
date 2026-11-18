@@ -74,6 +74,16 @@ python main.py --model llama3.1-8b            # todos os DATASETS, splits comple
 for m in llama3.1-8b qwen3-8b gemma4-e4b deepseek-r1-8b; do python main.py --model $m; done
 ```
 
+### Rodar o Laya (CPU) em paralelo
+
+O Laya roda na CPU, então pode rodar ao mesmo tempo que os modelos da GPU. `scripts/run_laya.sh` roda o
+`laya-multilingual` em todos os datasets, com retomada e log em `logs/laya.log`. Ele usa o Python do venv do
+Laya (`~/venvs/laya`) e deixa núcleos livres para o job da GPU (`THREADS=16`).
+
+```bash
+nohup bash scripts/run_laya.sh > /dev/null 2>&1 &
+```
+
 ### Rodar todos os modelos locais em sequência
 
 `scripts/run_local_overnight.sh` roda os modelos locais um por vez, com log em `logs/overnight.log`.
@@ -109,8 +119,8 @@ Todos sem modo raciocínio (veredito direto).
 | tag | checkpoint | observação |
 |---|---|---|
 | `jev` | `jev-1.14.0` (API do TypeSafe) | pergunta estruturada (Choice); ver abaixo |
-| `laya` | `convaiinnovations/laya` (inglês, ModernBERT-large) | local, open-source; contexto de 512 tokens |
-| `laya-multilingual` | `convaiinnovations/laya` (multilingual, mmBERT-base) | local; lê até 8.192 tokens |
+| `laya` | `convaiinnovations/laya` (inglês, ModernBERT-large) | só comparação: contexto de 512 tokens corta a evidência |
+| `laya-multilingual` | `convaiinnovations/laya` (multilingual, mmBERT-base) | **o Laya dos experimentos**: lê até 8.192 tokens |
 | `llama3.1-8b` | `meta-llama/Llama-3.1-8B-Instruct` | |
 | `qwen3-8b` | `Qwen/Qwen3-8B` | `enable_thinking=False` |
 | `gemma4-e4b` | `google/gemma-4-E4B-it` | ~8B de parâmetros totais (4B efetivos) |
@@ -220,6 +230,11 @@ fora (`INCLUIR_AMOSTRAS = True` para incluí-las).
 
 ### Decisões e ressalvas (importante para o artigo)
 
+- **Laya: usamos o `laya-multilingual`, não o `laya` (inglês), por causa do tamanho do contexto.** O
+  checkpoint em inglês lê só 512 tokens, contando claim, evidência, instruções e as definições dos rótulos.
+  Com isso ele corta a evidência: num teste com 16 claims por dataset, cortou 8 de 16 no SciFact e 2 de 16 no
+  AVeriTeC. O `laya-multilingual` (mmBERT-base, `max_len=8192`) lê até 8.192 tokens e não cortou nada em
+  nenhum dataset. O `laya` continua em `MODELS` só para comparação, e não entra nos experimentos.
 - **FEVER / NOT ENOUGH INFO**: o FEVER não tem evidência gold para NEI. Usamos
   [`copenlu/fever_gold_evidence`](https://huggingface.co/datasets/copenlu/fever_gold_evidence), que
   resolve o texto das sentenças gold. Para os claims NEI, as sentenças foram obtidas por retrieval
