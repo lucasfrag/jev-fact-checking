@@ -11,7 +11,7 @@ main.py                 # escolhe modelo + datasets e roda (configuração no to
 download_data.py        # baixa e normaliza os datasets
 core/
   benchmark.py          # classe base: Example, Label, montagem do prompt, leitura dos splits
-  models.py             # backends: hf (transformers) e mock
+  models.py             # backends: hf (transformers), openai (ChatGPT via API) e mock
   parsing.py            # extrai o rótulo da resposta (Verdict: X; remove <think>)
   metrics.py            # acurácia, macro-F1, P/R/F1 por classe, matriz de confusão
   runner.py             # loop de avaliação, retomável, grava resultados
@@ -96,12 +96,19 @@ Todos sem modo raciocínio (veredito direto).
 | `qwen3-8b` | `Qwen/Qwen3-8B` | `enable_thinking=False` |
 | `gemma4-e4b` | `google/gemma-4-E4B-it` | ~8B de parâmetros totais (4B efetivos) |
 | `deepseek-r1-8b` | `deepseek-ai/DeepSeek-R1-Distill-Llama-8B` | o mesmo do mestrado |
-| `deepseek-r1-0528-8b` | `deepseek-ai/DeepSeek-R1-0528-Qwen3-8B` | alternativa mais nova |
+| `chatgpt` | `gpt-6-luna` (API da OpenAI) | `reasoning_effort="none"`; ver abaixo |
 | `mock` | — | rótulos aleatórios, para testar o pipeline |
 
 - **Memória**: um 8B em bf16 ocupa ~16 GB + o KV cache do lote. Se der OOM, o backend reduz o
   `batch_size` sozinho. Também dá para fixar um `batch_size` menor ou usar `quantization="8bit"`/`"4bit"`
   (precisa de `bitsandbytes`) na entrada do modelo em `MODELS`. Com GPU grande, aumente o `batch_size`.
+- **ChatGPT (API)**: exporte a chave antes de rodar (`export OPENAI_API_KEY=...`). A chave nunca vai
+  para o código. Requisições em paralelo (`concurrency=8`), com novas tentativas em rate limit, timeout
+  ou erro 5xx.
+  - Os modelos atuais da OpenAI são de raciocínio. `reasoning_effort="none"` desliga o raciocínio, como
+    nos modelos locais. Isso só existe no `gpt-6-luna` (o mais barato) e no `gpt-6.1-terra`.
+  - Se o modelo recusar `temperature`/`seed`, o parâmetro é removido automaticamente (com aviso no log).
+  - Cobra por token: teste com `--limit` antes. O `metrics.json` registra os tokens gastos em `api_usage`.
 - **DeepSeek**: não existe DeepSeek-V3.1 de ~8B (o V3.1 tem 671B). Os DeepSeek de 8B são os destilados
   do R1, que são modelos de raciocínio. Para ficarem comparáveis aos outros, o prompt termina com um
   `<think>` vazio já fechado (`empty_think=True`, igual ao Qwen3 com `enable_thinking=False`), e o system

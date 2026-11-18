@@ -1,8 +1,9 @@
 """Backends de inferência. Recebem uma lista de conversas (mensagens no formato chat) e devolvem uma
 lista de textos (None = falhou; o runner tenta de novo na próxima execução).
 
-  - "hf":   o modelo do Hugging Face direto com `transformers` (generate em lote, padding à esquerda).
-  - "mock": rótulo aleatório, para testar o pipeline sem modelo.
+  - "hf":     o modelo do Hugging Face direto com `transformers` (generate em lote, padding à esquerda).
+  - "openai": ChatGPT pela API da OpenAI (precisa de OPENAI_API_KEY e do pacote `openai`).
+  - "mock":   rótulo aleatório, para testar o pipeline sem modelo.
 """
 from __future__ import annotations
 
@@ -131,6 +132,82 @@ class HFBackend:
         return outs
 
 
+class OpenAIBackend:
+    """ChatGPT via API da OpenAI (Chat Completions), com requisições em paralelo e novas tentativas.
+
+    A chave vem da variável de ambiente `api_key_env` (padrão OPENAI_API_KEY); nunca fica no código.
+    Parâmetros que o modelo não aceitar (ex.: `temperature` em modelos de raciocínio) são removidos
+    automaticamente na 1ª recusa, com aviso, e a requisição é refeita sem eles."""
+
+    OPTIONAL = ("temperature", "seed", "reasoning_effort")
+
+    def __init__(self, model: str, api_key_env: str = "OPENAI_API_KEY", base_url: Optional[str] = None,
+                 temperature: float = 0.0, max_tokens: int = 512, seed: Optional[int] = 0,
+                 reasoning_effort: Optional[str] = None, concurrency: int = 8, retries: int = 6,
+                 timeout: float = 120, merge_system: bool = False):
+        import os
+        import threading
+        from openai import OpenAI
+        key = os.environ.get(api_key_env)
+        if not key:
+            raise RuntimeError(f"defina a variável de ambiente {api_key_env} com a chave da API")
+        self.client = OpenAI(api_key=key, base_url=base_url, timeout=timeout, max_retries=0)
+        self.model, self.concurrency, self.retries, self.merge = model, concurrency, retries, merge_system
+        self.params = {"max_completion_tokens": max_tokens}
+        for k, v in (("temperature", temperature), ("seed", seed), ("reasoning_effort", reasoning_effort)):
+            if v is not None:
+                self.params[k] = v
+        self.usage = {"requests": 0, "prompt_tokens": 0, "completion_tokens": 0}
+        self.lock = threading.Lock()
+        self.dropped: set = set()
+
+    def _drop_unsupported(self, err: Exception) -> bool:
+        """True se o erro fala de um parâmetro opcional: remove-o (uma vez só) e a chamada é refeita.
+        Com requisições em paralelo, várias recebem o mesmo erro antes da remoção -> `dropped`."""
+        msg = str(err).lower()
+        for k in self.OPTIONAL:
+            if k in msg and (k in self.params or k in self.dropped):
+                with self.lock:
+                    if self.params.pop(k, None) is not None:
+                        self.dropped.add(k)
+                        print(f"    aviso: o modelo não aceita '{k}'; seguindo sem ele", flush=True)
+                return True
+        return False
+
+    def _one(self, messages: List[dict]) -> Optional[str]:
+        import time
+        import openai
+        msgs = merge_system(messages) if self.merge else messages
+        attempt = 0
+        while attempt < self.retries:
+            try:
+                r = self.client.chat.completions.create(model=self.model, messages=msgs, **dict(self.params))
+                with self.lock:
+                    self.usage["requests"] += 1
+                    if r.usage:
+                        self.usage["prompt_tokens"] += r.usage.prompt_tokens or 0
+                        self.usage["completion_tokens"] += r.usage.completion_tokens or 0
+                return r.choices[0].message.content or ""
+            except openai.BadRequestError as e:
+                if self._drop_unsupported(e):
+                    continue                             # refaz sem o parâmetro (não conta tentativa)
+                print(f"    erro 400 da API (exemplo pulado): {str(e)[:200]}", flush=True)
+                return None
+            except (openai.AuthenticationError, openai.PermissionDeniedError, openai.NotFoundError):
+                raise                                    # chave/modelo errados: não adianta insistir
+            except Exception as e:                       # rate limit, timeout, 5xx, rede
+                attempt += 1
+                wait = min(60, 2 ** attempt)
+                print(f"    erro na API ({type(e).__name__}); nova tentativa em {wait}s", flush=True)
+                time.sleep(wait)
+        return None
+
+    def generate(self, batch: List[List[dict]]) -> List[Optional[str]]:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(self.concurrency) as ex:
+            return list(ex.map(self._one, batch))
+
+
 class MockBackend:
     def __init__(self, seed: int = 0, **_):
         self.rng = random.Random(seed)
@@ -144,7 +221,7 @@ class MockBackend:
         return outs
 
 
-BACKENDS = {"hf": HFBackend, "mock": MockBackend}
+BACKENDS = {"hf": HFBackend, "openai": OpenAIBackend, "mock": MockBackend}
 
 
 def load_backend(cfg: dict):

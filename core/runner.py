@@ -52,6 +52,7 @@ def run_dataset(backend, model_tag: str, model_cfg: dict, dataset: str, split: O
     with open(os.path.join(out_dir, "prompt_example.txt"), "w", encoding="utf-8") as f:
         f.write("\n\n".join(f"<<{m['role']}>>\n{m['content']}" for m in msgs0))
 
+    usage0 = dict(getattr(backend, "usage", {}) or {})
     t0 = time.time()
     for b in range(0, len(todo), chunk_size):
         chunk = todo[b:b + chunk_size]
@@ -70,6 +71,9 @@ def run_dataset(backend, model_tag: str, model_cfg: dict, dataset: str, split: O
     missing = len(exs) - len(scored)
     golds, preds = [done[e.id]["gold"] for e in scored], [done[e.id]["pred"] for e in scored]
     metrics = compute_metrics(golds, preds, bench.label_names)
+    if hasattr(backend, "usage"):    # backends de API: tokens gastos nesta execução
+        metrics["api_usage"] = {k: v - usage0.get(k, 0) for k, v in backend.usage.items()}
+        print(f"   uso da API: {metrics['api_usage']}", flush=True)
     metrics["parsed_by"] = {k: sum(done[e.id].get("parsed_by") == k for e in scored)
                             for k in ("verdict", "exact", "fallback", "none")}
     metrics.update(bench.extra_metrics(scored, preds))

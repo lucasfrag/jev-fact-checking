@@ -34,8 +34,11 @@ MODELS = {
     # Qwen3 com enable_thinking=False). DeepSeek recomenda não usar system prompt -> merge_system.
     "deepseek-r1-8b": dict(_HF, model="deepseek-ai/DeepSeek-R1-Distill-Llama-8B",
                            empty_think=True, merge_system=True),
-    "deepseek-r1-0528-8b": dict(_HF, model="deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
-                                empty_think=True, merge_system=True),
+
+    # ChatGPT pela API da OpenAI: exporte OPENAI_API_KEY antes de rodar (custa por token; use --limit para testar).
+    # Os modelos atuais são de raciocínio; reasoning_effort="none" = sem raciocínio, como os modelos locais.
+    # "none" só existe no gpt-6-luna e no gpt-6.1-terra. Para outro modelo, troque o `model`.
+    "chatgpt": dict(backend="openai", model="gpt-6-luna", reasoning_effort="none", concurrency=8),
 
     # pipeline sem modelo (rótulos aleatórios), para testar
     "mock": dict(backend="mock"),
