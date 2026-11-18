@@ -124,9 +124,11 @@ def main():
         ap.error(f"modelo '{args.model}' não está em MODELS ({', '.join(MODELS)})")
 
     model_tag, model_cfg = args.model, dict(MODELS[args.model])
+    if args.quantization and model_cfg["backend"] != "hf":
+        ap.error("--quantization só vale para modelos locais do HF (backend hf)")
+    if args.batch_size and model_cfg["backend"] not in ("hf", "laya"):
+        ap.error("--batch-size só vale para os backends hf e laya")
     if args.quantization or args.batch_size:
-        if model_cfg["backend"] != "hf":
-            ap.error("--quantization/--batch-size só valem para modelos locais (backend hf)")
         if args.batch_size:
             model_cfg["batch_size"] = args.batch_size
         if args.quantization:

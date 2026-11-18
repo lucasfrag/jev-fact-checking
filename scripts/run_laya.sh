@@ -5,7 +5,8 @@
 #   nohup bash scripts/run_laya.sh > /dev/null 2>&1 &        # log em logs/laya.log
 #
 # Variáveis: MODEL (padrão laya-multilingual), DATASETS, LIMIT, PY (Python com o pacote `laya`), THREADS, MAX_TRIES,
-#   LAYA_CUDA_VISIBLE_DEVICES (padrão vazio = CPU; ex.: 2 para usar a GPU 2).
+#   LAYA_CUDA_VISIBLE_DEVICES (padrão vazio = CPU; ex.: 0 para usar a GPU 0), BATCH (claims por forward; padrão 8),
+#   LOCK (arquivo de lock; troque se um processo travado no kernel ainda segurar o padrão).
 #
 # - laya-multilingual e não laya (inglês): o inglês lê só 512 tokens e corta a evidência (8 de 16 claims no SciFact
 #   num teste); o multilingual lê até 8.192 tokens (max_len=8192) e não corta nada nos nossos datasets.
@@ -32,12 +33,13 @@ export CUDA_VISIBLE_DEVICES=${LAYA_CUDA_VISIBLE_DEVICES-}   # vazio = CPU (o ven
 mkdir -p logs
 LOG=logs/laya.log
 
-exec 9>/tmp/jev_fact_checking_laya.lock
+exec 9>"${LOCK:-/tmp/jev_fact_checking_laya.lock}"
 flock -n 9 || { echo "já existe uma execução do Laya em andamento (lock)"; exit 1; }
 say() { echo "[$(date +%F\ %T)] $*" | tee -a "$LOG"; }
 
 EXTRA=(--chunk-size "$CHUNK")
 [ -n "$LIMIT" ] && EXTRA+=(--limit "$LIMIT")
+[ -n "${BATCH:-}" ] && EXTRA+=(--batch-size "$BATCH")
 say "=== início: modelo=$MODEL datasets=[$DATASETS] threads=$THREADS HF_HOME=$HF_HOME LAYA_REVISION=$LAYA_REVISION"
 for try in $(seq 1 "$MAX_TRIES"); do
   say "tentativa $try"
