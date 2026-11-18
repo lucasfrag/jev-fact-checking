@@ -23,11 +23,11 @@
 set -u
 cd "$(dirname "$0")/.."
 # Cache do HF no disco do Linux (ext4), não em /mnt/d: o transformers lê os pesos com mmap, e mmap de arquivos em /mnt/d
-# (ponte 9P com o Windows) trava o processo no kernel durante o carregamento (estado D, __vma_start_write; 18/11/2026).
-# Os modelos foram copiados para ~/.cache/hf-jev; sem essa pasta, cai no cache compartilhado em /mnt/d.
+# (ponte 9P com o Windows) trava o processo no kernel ou dá segfault (18/11/2026). ~/hf-cache é a cópia em ext4 que o
+# mestrado também usa (blobs como arquivos de verdade: nenhum link apontando de volta para /mnt/d).
 # JEV_HF_HOME força outro cache (o HF_HOME herdado do .bashrc aponta para /mnt/d e é ignorado de propósito).
 if [ -n "${JEV_HF_HOME:-}" ]; then HF_HOME=$JEV_HF_HOME
-elif [ -d "$HOME/.cache/hf-jev/hub" ]; then HF_HOME="$HOME/.cache/hf-jev"
+elif [ -d "$HOME/hf-cache/hub" ]; then HF_HOME="$HOME/hf-cache"
 else HF_HOME="/mnt/d/Projetos WSL/hf-cache"; fi
 export HF_HOME HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-1} TOKENIZERS_PARALLELISM=false
 PY=${PY:-"$HOME/miniconda3/envs/fcsae/bin/python"}
