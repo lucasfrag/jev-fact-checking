@@ -1,0 +1,110 @@
+"""Fact-checking com LLMs: o modelo dá o veredito a partir da evidência ORIGINAL de cada dataset.
+
+Edite a seção CONFIGURAÇÃO abaixo (ou passe as opções na linha de comando) e rode:
+
+    python main.py                                   # usa MODEL / DATASETS daqui
+    python main.py --model qwen3-8b --datasets liar scifact --limit 50
+    python main.py --show-prompt --datasets averitec  # só imprime um prompt de exemplo
+    python main.py --list                            # lista modelos e datasets
+
+Rode `python download_data.py` uma vez antes. Detalhes no README.md.
+"""
+from __future__ import annotations
+
+import argparse
+
+from benchmarks import REGISTRY, get_benchmark
+
+# ====================================================================== CONFIGURAÇÃO
+# Modelos do HF de ~8B rodando direto com `transformers` (core/models.py, HFBackend):
+#   bf16, device_map="auto", geração gulosa (temperature=0), max_tokens=512, batch_size=8.
+#   Se faltar memória na GPU: batch_size menor e/ou quantization="8bit" | "4bit" (bitsandbytes).
+# Todos sem modo raciocínio (veredito direto).
+_HF = dict(backend="hf", dtype="bfloat16", batch_size=8)
+MODELS = {
+    # TODO Jev: coloque o id do HF ou o caminho local do checkpoint.
+    "jev": dict(_HF, model="TODO/jev"),
+
+    "llama3.1-8b": dict(_HF, model="meta-llama/Llama-3.1-8B-Instruct"),
+    "qwen3-8b": dict(_HF, model="Qwen/Qwen3-8B",
+                     chat_template_kwargs={"enable_thinking": False}),   # True = modo raciocínio
+    "gemma4-e4b": dict(_HF, model="google/gemma-4-E4B-it"),              # ~8B de parâmetros totais
+    # Não existe DeepSeek-V3.1 de ~8B (o V3.1 tem 671B). Os DeepSeek de 8B são os destilados do R1, que são
+    # modelos de raciocínio: `empty_think` fecha o <think> vazio para o veredito sair direto (como o
+    # Qwen3 com enable_thinking=False). DeepSeek recomenda não usar system prompt -> merge_system.
+    "deepseek-r1-8b": dict(_HF, model="deepseek-ai/DeepSeek-R1-Distill-Llama-8B",
+                           empty_think=True, merge_system=True),
+    "deepseek-r1-0528-8b": dict(_HF, model="deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+                                empty_think=True, merge_system=True),
+
+    # pipeline sem modelo (rótulos aleatórios), para testar
+    "mock": dict(backend="mock"),
+}
+
+MODEL = "qwen3-8b"
+DATASETS = ["averitec", "fever", "liar", "scifact", "vitaminc", "climatefever"]
+SPLITS = None            # None = split padrão de cada dataset; "dev"; ou {"fever": "dev"}
+LIMIT = None             # None = split inteiro; N = amostra aleatória de N claims (semente SEED)
+SEED = 0
+OUTPUT_FORMAT = "justification"   # "justification" (Justification + Verdict) | "label_only"
+INCLUDE_METADATA = True  # speaker/data/contexto do claim, quando o dataset tem
+CHUNK_SIZE = 256         # claims por lote gravado em disco (retomada)
+# ====================================================================================
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Fact-checking com LLMs sobre evidência original")
+    ap.add_argument("--model", default=MODEL, help=f"opções: {', '.join(MODELS)}")
+    ap.add_argument("--datasets", nargs="+", default=DATASETS, help=f"opções: {', '.join(REGISTRY)}")
+    ap.add_argument("--split", default=None, help="mesmo split para todos (padrão: o de cada dataset)")
+    ap.add_argument("--limit", type=int, default=LIMIT)
+    ap.add_argument("--seed", type=int, default=SEED)
+    ap.add_argument("--output-format", default=OUTPUT_FORMAT, choices=["justification", "label_only"])
+    ap.add_argument("--no-metadata", action="store_true", help="não inclui speaker/data no prompt")
+    ap.add_argument("--chunk-size", type=int, default=CHUNK_SIZE)
+    ap.add_argument("--overwrite", action="store_true", help="ignora predições já salvas")
+    ap.add_argument("--show-prompt", action="store_true", help="imprime 1 prompt por dataset e sai")
+    ap.add_argument("--list", action="store_true", help="lista modelos e datasets e sai")
+    args = ap.parse_args()
+
+    splits = args.split or SPLITS
+    include_metadata = INCLUDE_METADATA and not args.no_metadata
+
+    if args.list:
+        print("Modelos:")
+        for k, v in MODELS.items():
+            print(f"  {k:20s} {v["backend"]:5s} {v.get('model', '')}")
+        print("Datasets:")
+        for k, cls in REGISTRY.items():
+            b = cls()
+            status = "ok" if b.is_downloaded() else "NÃO baixado"
+            print(f"  {k:13s} splits={b.splits} padrão={b.default_split} [{status}]  {b.description}")
+        return
+
+    if args.show_prompt:
+        for d in args.datasets:
+            b = get_benchmark(d)
+            split = splits.get(d) if isinstance(splits, dict) else splits
+            ex = b.load(split, limit=1, seed=args.seed)[0]
+            print(f"\n{'=' * 30} {d} (gold: {ex.label}) {'=' * 30}")
+            for m in b.build_messages(ex, args.output_format, include_metadata):
+                print(f"<<{m['role']}>>\n{m['content']}\n")
+        return
+
+    if args.model not in MODELS:
+        ap.error(f"modelo '{args.model}' não está em MODELS ({', '.join(MODELS)})")
+
+    from core.runner import run
+    results = run(args.model, MODELS[args.model], args.datasets, splits=splits, limit=args.limit,
+                  seed=args.seed, output_format=args.output_format, include_metadata=include_metadata,
+                  chunk_size=args.chunk_size, overwrite=args.overwrite)
+
+    print("\nResumo")
+    print(f"{'dataset':10s} {'split':8s} {'n':>6s} {'acc':>7s} {'macroF1':>8s} {'inválid':>8s}")
+    for m in results:
+        print(f"{m['dataset']:10s} {m['split']:8s} {m['n']:6d} {m['accuracy']:7.4f} {m['macro_f1']:8.4f} "
+              f"{m['invalid']:8d}")
+
+
+if __name__ == "__main__":
+    main()
