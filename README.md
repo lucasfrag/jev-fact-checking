@@ -77,8 +77,8 @@ for m in llama3.1-8b qwen3-8b gemma4-e4b deepseek-r1-8b; do python main.py --mod
 ### Rodar o Laya (CPU) em paralelo
 
 O Laya roda na CPU, então pode rodar ao mesmo tempo que os modelos da GPU. `scripts/run_laya.sh` roda o
-`laya-multilingual` em todos os datasets, com retomada e log em `logs/laya.log`. Ele usa o Python do venv do
-Laya (`~/venvs/laya`) e deixa núcleos livres para o job da GPU (`THREADS=16`).
+`laya-multilingual` em todos os datasets, com retomada e log em `logs/laya.log`. Ele usa o Python 3.12 do venv
+`~/venvs/s1` na CPU (`CUDA_VISIBLE_DEVICES` vazio) e deixa núcleos livres para o job da GPU (`THREADS=16`).
 
 ```bash
 nohup bash scripts/run_laya.sh > /dev/null 2>&1 &
@@ -139,9 +139,12 @@ Todos sem modo raciocínio (veredito direto).
   (Apache 2.0), é a alternativa aberta ao Jev, com a mesma interface "System One". A requisição é a mesma do
   Jev: uma pergunta Choice com `{rótulo: definição}`, sobre o claim e a evidência. Ele roda localmente, como um
   encoder que responde num único forward pass, sem gerar texto.
-  - **Instalação**: num venv próprio, rode `python -m pip install laya` e use o Python desse venv para rodar o
-    `main.py`, por exemplo `~/venvs/laya/bin/python main.py --model laya-multilingual`. O build CPU do PyTorch
-    é suficiente.
+  - **Instalação**: o `laya==0.4.8` está no mesmo venv do Lev e do decider (`~/venvs/s1`, **Python 3.12**). Rode
+    com o Python dele, por exemplo `~/venvs/s1/bin/python main.py --model laya-multilingual`.
+    **Não use o Python 3.13 do miniconda base.** Nesta máquina ele dá segfault aleatório no próprio
+    interpretador; o `scripts/run_v3.sh` do mestrado mediu 5 em 250 contra 0 em 250 no 3.12. O primeiro venv do
+    Laya (`~/venvs/laya`) era 3.13 e quebrava sem parar. Os resultados gerados nele foram descartados e estão em
+    `results_archive/laya-multilingual_py313`.
   - **Checkpoints**: o `laya` (inglês) lê só **512 tokens**, contando claim, evidência, instruções e as
     definições dos rótulos. Ele corta a evidência longa, até em claims curtos. O `laya-multilingual`, com
     `max_len=8192`, lê tudo. Cada predição registra `truncated` e `state_tokens_dropped`, e o `metrics.json`

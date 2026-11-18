@@ -4,7 +4,8 @@
 #
 #   nohup bash scripts/run_laya.sh > /dev/null 2>&1 &        # log em logs/laya.log
 #
-# Variáveis: MODEL (padrão laya-multilingual), DATASETS, LIMIT, PY (Python com o pacote `laya`), THREADS, MAX_TRIES.
+# Variáveis: MODEL (padrão laya-multilingual), DATASETS, LIMIT, PY (Python com o pacote `laya`), THREADS, MAX_TRIES,
+#   LAYA_CUDA_VISIBLE_DEVICES (padrão vazio = CPU; ex.: 2 para usar a GPU 2).
 #
 # - laya-multilingual e não laya (inglês): o inglês lê só 512 tokens e corta a evidência (8 de 16 claims no SciFact
 #   num teste); o multilingual lê até 8.192 tokens (max_len=8192) e não corta nada nos nossos datasets.
@@ -13,7 +14,9 @@
 # - Segfaults intermitentes ao iniciar o processo (nesta máquina): relança e retoma do último checkpoint.
 set -u
 cd "$(dirname "$0")/.."
-PY=${PY:-"$HOME/venvs/laya/bin/python"}
+# Python 3.12 (~/venvs/s1): o venv antigo (~/venvs/laya) usava o Python 3.13 do miniconda base, que dá segfault
+# aleatório no próprio interpretador nesta máquina (ver scripts/run_v3.sh do mestrado: 5/250 vs 0/250 no 3.12).
+PY=${PY:-"$HOME/venvs/s1/bin/python"}
 MODEL=${MODEL:-laya-multilingual}
 DATASETS=${DATASETS:-"averitec scifact liar climatefever fever"}
 LIMIT=${LIMIT:-}
@@ -25,6 +28,7 @@ elif [ -d "$HOME/hf-cache/hub" ]; then HF_HOME="$HOME/hf-cache"
 else HF_HOME="/mnt/d/Projetos WSL/hf-cache"; fi
 export HF_HOME HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-1} LAYA_REVISION=${LAYA_REVISION:-reviewed} TOKENIZERS_PARALLELISM=false
 export OMP_NUM_THREADS=$THREADS MKL_NUM_THREADS=$THREADS
+export CUDA_VISIBLE_DEVICES=${LAYA_CUDA_VISIBLE_DEVICES-}   # vazio = CPU (o venv tem torch com CUDA; não disputar a GPU)
 mkdir -p logs
 LOG=logs/laya.log
 

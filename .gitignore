@@ -9,3 +9,4 @@ benchmarks/*/data/
 
 # logs do scripts/run_local_overnight.sh
 logs/
+results_archive/
