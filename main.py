@@ -38,15 +38,6 @@ MODELS = {
     "deepseek-r1-8b": dict(_HF, model="deepseek-ai/DeepSeek-R1-Distill-Llama-8B",
                            empty_think=True, merge_system=True),
 
-    # Os mesmos modelos via Ollama (GGUF q8_0; llama.cpp). Útil onde o PyTorch+CUDA não roda (ex.: o Ollama do
-    # Windows, fora do WSL). Resultados NÃO são diretamente comparáveis aos do hf em bf16 (quantização diferente).
-    # deepseek-r1:8b sozinho aponta para o R1-0528-Qwen3; aqui fica o destilado do Llama, como no hf.
-    "ollama-llama3.1-8b": dict(backend="ollama", model="llama3.1:8b-instruct-q8_0"),
-    "ollama-qwen3-8b": dict(backend="ollama", model="qwen3:8b-q8_0", think=False),
-    "ollama-gemma4-e4b": dict(backend="ollama", model="gemma4:e4b-it-q8_0"),
-    "ollama-deepseek-r1-8b": dict(backend="ollama", model="deepseek-r1:8b-llama-distill-q8_0", think=False,
-                                  merge_system=True),
-
     # ChatGPT pela API da OpenAI: exporte OPENAI_API_KEY antes de rodar (custa por token; use --limit para testar).
     # Para outro modelo, troque `model` ou crie outra entrada. Os modelos atuais são de raciocínio:
     #   gpt-6-luna, gpt-6.1-terra      -> aceitam reasoning_effort="none" (sem raciocínio, como os modelos locais)

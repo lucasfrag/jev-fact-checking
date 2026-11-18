@@ -2,7 +2,6 @@
 lista de textos (None = falhou; o runner tenta de novo na próxima execução).
 
   - "hf":     o modelo do Hugging Face direto com `transformers` (generate em lote, padding à esquerda).
-  - "ollama": modelos locais via Ollama (GGUF); alternativa ao hf quando o CUDA via PyTorch não funciona.
   - "openai": ChatGPT pela API da OpenAI (precisa de OPENAI_API_KEY e do pacote `openai`).
   - "jev":    Jev pela API do TypeSafe (precisa de TYPESAFE_API_KEY); resposta estruturada, sem texto.
   - "mock":   rótulo aleatório, para testar o pipeline sem modelo.
@@ -220,106 +219,6 @@ class OpenAIBackend:
             return list(ex.map(self._one, batch))
 
 
-class OllamaBackend:
-    """Modelos locais via Ollama (API nativa /api/chat; llama.cpp com GGUF). Só biblioteca padrão.
-
-    - `num_ctx` (padrão 8192): o Ollama TRUNCA em silêncio prompts maiores que o contexto (padrão dele: 2–4k
-      tokens); os nossos chegam a ~4k, então o contexto precisa ser fixado.
-    - `think=False` desliga o raciocínio em modelos que têm (Qwen3, DeepSeek-R1), como no backend hf.
-    - URL: `base_url`, ou a variável OLLAMA_URL, ou tenta localhost e o host Windows (gateway do WSL).
-    - `pull=True`: baixa o modelo se ainda não estiver no Ollama."""
-
-    def __init__(self, model: str, base_url: Optional[str] = None, temperature: float = 0.0,
-                 max_tokens: int = 512, seed: int = 0, num_ctx: int = 8192, think: Optional[bool] = None,
-                 concurrency: int = 4, retries: int = 6, timeout: float = 600, pull: bool = True,
-                 merge_system: bool = False):
-        import os
-        import threading
-        self.model, self.concurrency, self.retries, self.timeout = model, concurrency, retries, timeout
-        self.num_ctx, self.max_tokens, self.merge, self.think = num_ctx, max_tokens, merge_system, think
-        self.options = {"temperature": temperature, "seed": seed, "num_predict": max_tokens, "num_ctx": num_ctx}
-        self.url = self._resolve_url(base_url or os.environ.get("OLLAMA_URL"))
-        self.usage = {"requests": 0, "input_tokens": 0, "output_tokens": 0, "near_ctx_limit": 0}
-        self.lock = threading.Lock()
-        print(f"  Ollama em {self.url} | modelo {model} | num_ctx={num_ctx} think={think}", flush=True)
-        if pull:
-            self._ensure_model()
-
-    @staticmethod
-    def _get(url: str, timeout: float = 5) -> dict:
-        import json
-        import urllib.request
-        with urllib.request.urlopen(url, timeout=timeout) as r:
-            return json.loads(r.read())
-
-    def _post(self, path: str, body: dict, timeout: Optional[float] = None) -> dict:
-        import json
-        import urllib.request
-        req = urllib.request.Request(self.url + path, data=json.dumps(body).encode("utf-8"), method="POST",
-                                     headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=timeout or self.timeout) as r:
-            return json.loads(r.read())
-
-    def _resolve_url(self, url: Optional[str]) -> str:
-        import subprocess
-        cands = [url] if url else ["http://localhost:11434"]
-        if not url:   # WSL2 em modo NAT: o Ollama do Windows fica no gateway padrão
-            try:
-                gw = subprocess.run(["ip", "route", "show", "default"], capture_output=True, text=True,
-                                    timeout=5).stdout.split()
-                if "via" in gw:
-                    cands.append(f"http://{gw[gw.index('via') + 1]}:11434")
-            except Exception:
-                pass
-        for c in cands:
-            try:
-                self._get(c.rstrip("/") + "/api/version")
-                return c.rstrip("/")
-            except Exception:
-                continue
-        raise RuntimeError(f"Ollama não respondeu em {cands}. Ele está aberto? No Windows, para o WSL acessar, "
-                           f"defina OLLAMA_HOST=0.0.0.0 e reinicie o Ollama (ou use OLLAMA_URL=http://<ip>:11434).")
-
-    def _ensure_model(self) -> None:
-        tags = {m["name"] for m in self._get(self.url + "/api/tags").get("models", [])}
-        if self.model in tags or f"{self.model}:latest" in tags:
-            return
-        print(f"  baixando {self.model} no Ollama (pode levar vários minutos)...", flush=True)
-        self._post("/api/pull", {"model": self.model, "stream": False}, timeout=7200)
-
-    def _one(self, messages: List[dict]) -> Optional[str]:
-        import time
-        import urllib.error
-        msgs = merge_system(messages) if self.merge else messages
-        body = {"model": self.model, "messages": msgs, "stream": False, "options": self.options}
-        if self.think is not None:
-            body["think"] = self.think
-        for attempt in range(1, self.retries + 1):
-            try:
-                r = self._post("/api/chat", body)
-                with self.lock:
-                    self.usage["requests"] += 1
-                    self.usage["input_tokens"] += r.get("prompt_eval_count", 0)
-                    self.usage["output_tokens"] += r.get("eval_count", 0)
-                    if r.get("prompt_eval_count", 0) >= self.num_ctx - self.max_tokens:
-                        self.usage["near_ctx_limit"] += 1   # possível truncamento: aumente num_ctx
-                return (r.get("message") or {}).get("content", "")
-            except urllib.error.HTTPError as e:
-                detail = e.read().decode("utf-8", "replace")[:300]
-                if e.code in (400, 404):                   # modelo inexistente, parâmetro inválido...
-                    raise RuntimeError(f"Ollama recusou a requisição ({e.code}): {detail}") from None
-                print(f"    Ollama {e.code}: {detail[:120]}; nova tentativa", flush=True)
-            except Exception as e:                         # rede, timeout, Ollama reiniciando
-                print(f"    erro com o Ollama ({type(e).__name__}); nova tentativa", flush=True)
-            time.sleep(min(60, 2 ** attempt))
-        return None
-
-    def generate(self, batch: List[List[dict]]) -> List[Optional[str]]:
-        from concurrent.futures import ThreadPoolExecutor
-        with ThreadPoolExecutor(self.concurrency) as ex:
-            return list(ex.map(self._one, batch))
-
-
 class JevBackend:
     """Jev (TypeSafe, modelo "System One") pela API: https://docs.typesafe.ai
 
@@ -407,8 +306,7 @@ class MockBackend:
         return outs
 
 
-BACKENDS = {"hf": HFBackend, "ollama": OllamaBackend, "openai": OpenAIBackend, "jev": JevBackend,
-            "mock": MockBackend}
+BACKENDS = {"hf": HFBackend, "openai": OpenAIBackend, "jev": JevBackend, "mock": MockBackend}
 
 
 def load_backend(cfg: dict):

@@ -11,7 +11,7 @@ main.py                 # escolhe modelo + datasets e roda (configuração no to
 download_data.py        # baixa e normaliza os datasets
 core/
   benchmark.py          # classe base: Example, Label, montagem do prompt, leitura dos splits
-  models.py             # backends: hf (transformers), ollama, jev (TypeSafe API), openai (ChatGPT) e mock
+  models.py             # backends: hf (transformers), jev (TypeSafe API), openai (ChatGPT) e mock
   parsing.py            # extrai o rótulo da resposta (Verdict: X; remove <think>)
   metrics.py            # acurácia, macro-F1, P/R/F1 por classe, matriz de confusão
   runner.py             # loop de avaliação, retomável, grava resultados
@@ -121,22 +121,6 @@ Todos sem modo raciocínio (veredito direto).
   - Em GPUs de até ~16 GB, use `--quantization 4bit` (ou `8bit`; precisa de `bitsandbytes`). Os
     resultados vão para `results/<modelo>-4bit/`, separados dos de bf16. Isso importa: quantizar muda
     um pouco as respostas, então não misture as duas condições na mesma tabela do artigo.
-- **Ollama (alternativa local)**: `ollama-llama3.1-8b`, `ollama-qwen3-8b`, `ollama-gemma4-e4b` e
-  `ollama-deepseek-r1-8b` rodam os mesmos modelos em GGUF `q8_0` via [Ollama](https://ollama.com) (llama.cpp).
-  É útil onde PyTorch + CUDA não funciona: por exemplo, com o Ollama do Windows, que fica fora do WSL.
-  - O contexto fica fixado em `num_ctx=8192`, porque o Ollama trunca em silêncio prompts maiores que o contexto.
-  - O raciocínio é desligado (`think=false`) no Qwen3 e no DeepSeek.
-  - Modelos que ainda não estiverem no Ollama são baixados sozinhos.
-  - O `deepseek-r1:8b` sozinho do Ollama é o R1-0528-Qwen3. Aqui fica fixado o destilado do Llama.
-  - Os resultados **não são diretamente comparáveis** aos do backend `hf` em bf16, porque a quantização é
-    outra. Para o artigo, rode todos os modelos na mesma configuração.
-  - No Windows, para o WSL enxergar o Ollama, defina `OLLAMA_HOST=0.0.0.0` (ex.: `setx OLLAMA_HOST 0.0.0.0`) e
-    reabra o Ollama. O backend acha o host sozinho; se precisar, use `OLLAMA_URL=http://<ip>:11434`.
-  - Para rodar todos em sequência:
-
-    ```bash
-    MODELS="ollama-qwen3-8b ollama-llama3.1-8b ollama-gemma4-e4b ollama-deepseek-r1-8b" QUANT= BATCH= GPU_FREE_MB=999999 nohup bash scripts/run_local_overnight.sh > /dev/null 2>&1 &
-    ```
 - **Jev (API do TypeSafe)**: o Jev ([docs](https://docs.typesafe.ai)) é um modelo "System One". Ele
   não gera texto: responde perguntas tipadas. Exporte a chave antes (`export TYPESAFE_API_KEY=...`;
   pega no [console](https://console.typesafe.ai/keys)). Ele não usa GPU.
