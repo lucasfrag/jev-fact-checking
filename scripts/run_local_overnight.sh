@@ -22,7 +22,14 @@
 #   MAX_TRIES vezes; só desiste do script inteiro depois de MAX_SEGV segfaults seguidos sem nenhum progresso.
 set -u
 cd "$(dirname "$0")/.."
-export HF_HOME=${HF_HOME:-"/mnt/d/Projetos WSL/hf-cache"} HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-1} TOKENIZERS_PARALLELISM=false
+# Cache do HF no disco do Linux (ext4), não em /mnt/d: o transformers lê os pesos com mmap, e mmap de arquivos em /mnt/d
+# (ponte 9P com o Windows) trava o processo no kernel durante o carregamento (estado D, __vma_start_write; 18/11/2026).
+# Os modelos foram copiados para ~/.cache/hf-jev; sem essa pasta, cai no cache compartilhado em /mnt/d.
+# JEV_HF_HOME força outro cache (o HF_HOME herdado do .bashrc aponta para /mnt/d e é ignorado de propósito).
+if [ -n "${JEV_HF_HOME:-}" ]; then HF_HOME=$JEV_HF_HOME
+elif [ -d "$HOME/.cache/hf-jev/hub" ]; then HF_HOME="$HOME/.cache/hf-jev"
+else HF_HOME="/mnt/d/Projetos WSL/hf-cache"; fi
+export HF_HOME HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-1} TOKENIZERS_PARALLELISM=false
 PY=${PY:-"$HOME/miniconda3/envs/fcsae/bin/python"}
 MODELS=${MODELS:-"qwen3-8b llama3.1-8b gemma4-e4b deepseek-r1-8b"}
 SMALL=${SMALL-"averitec scifact liar climatefever"}
@@ -96,7 +103,7 @@ run_model() {   # run_model <modelo> <datasets...>
   return 1
 }
 
-say "=== início: modelos=[$MODELS] quant=${QUANT:-bf16} batch=${BATCH:-padrão} limit=${LIMIT:-todos}"
+say "=== início: modelos=[$MODELS] quant=${QUANT:-bf16} batch=${BATCH:-padrão} limit=${LIMIT:-todos} HF_HOME=$HF_HOME"
 if [ -n "$SMALL" ]; then for m in $MODELS; do run_model "$m" $SMALL; done; fi
 if [ -n "$BIG" ]; then for m in $MODELS; do run_model "$m" $BIG; done; fi
 say "=== CONCLUÍDO"
