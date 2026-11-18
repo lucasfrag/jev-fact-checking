@@ -163,6 +163,14 @@ Todos sem modo raciocínio (veredito direto).
   `fallback` é quando o modelo não seguiu o formato e pegamos o último rótulo citado no texto (menos
   confiável). O total de fallbacks aparece no `metrics.json` e no `summary.csv`.
 
+### Tabela de resultados
+
+`resultados.ipynb` (na raiz) monta **uma tabela por dataset**: modelos nas linhas, com Acurácia, F1 macro
+e F1 micro, além de `n`, status e respostas inválidas. No fim há uma visão geral do F1 macro, com modelos
+× datasets. As métricas são calculadas a partir dos `predictions.jsonl`, então execuções em andamento
+também aparecem, marcadas como `parcial (feitos/total)`. Por padrão, as amostras com `--limit` ficam de
+fora (`INCLUIR_AMOSTRAS = True` para incluí-las).
+
 ## Datasets
 
 | dataset | split avaliado | n | rótulos | evidência original |

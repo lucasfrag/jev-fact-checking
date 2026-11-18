@@ -23,10 +23,17 @@ def compute_metrics(golds: List[str], preds: List[Optional[str]], labels: List[s
     for g, p in zip(golds, preds):
         if g in confusion:
             confusion[g][p if p in labels else "INVALID"] += 1
+    # micro-F1: precisão sobre as respostas válidas, revocação sobre todos os claims. Igual à acurácia
+    # quando não há respostas inválidas (classificação com um rótulo por exemplo).
+    valid = sum(p in labels for p in preds)
+    micro_p = correct / valid if valid else 0.0
+    micro_r = correct / n if n else 0.0
+    micro_f1 = 2 * micro_p * micro_r / (micro_p + micro_r) if micro_p + micro_r else 0.0
     return {
         "n": n,
         "accuracy": round(correct / n, 4) if n else 0.0,
         "macro_f1": round(sum(f1s) / len(f1s), 4) if f1s else 0.0,
+        "micro_f1": round(micro_f1, 4),
         "invalid": sum(p is None for p in preds),
         "per_class": per_class,
         "confusion": confusion,   # linhas = gold, colunas = predito

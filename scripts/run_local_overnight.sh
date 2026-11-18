@@ -6,7 +6,8 @@
 #   CUDA_VISIBLE_DEVICES=2 QUANT= bash scripts/run_local_overnight.sh
 #   nohup bash scripts/run_local_overnight.sh > /dev/null 2>&1 &   # em segundo plano (log em logs/overnight.log)
 #
-# Variáveis: MODELS, SMALL (fase 1), BIG (fase 2), QUANT (8bit|4bit|vazio=bf16), BATCH, LIMIT (amostra), MAX_TRIES.
+# Variáveis: MODELS, SMALL (fase 1), BIG (fase 2), QUANT (8bit|4bit|vazio=bf16), BATCH, LIMIT (amostra), MAX_TRIES,
+#   POST_CMD (comando rodado ao terminar, mesmo se abortar; ex.: retomar outra fila que usa a GPU).
 #
 # Decisões (18/11/2026), para esta máquina (RTX 5060 Ti 16 GB, WSL2):
 # - 8-bit por padrão: um 8B em bf16 não cabe em 16 GB. Resultados em results/<modelo>-8bit/, separados dos de bf16.
@@ -41,6 +42,10 @@ exec 9>/tmp/jev_fact_checking_overnight.lock
 flock -n 9 || { echo "já existe uma execução em andamento (lock)"; exit 1; }
 
 say() { echo "[$(date +%F\ %T)] $*" | tee -a "$LOG"; }
+
+POST_CMD=${POST_CMD:-}
+on_exit() { [ -n "$POST_CMD" ] && { say "POST_CMD: $POST_CMD"; bash -c "$POST_CMD" >> "$LOG" 2>&1; }; }
+trap on_exit EXIT
 
 gpu_used_mb() { timeout 30 nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | head -1; }
 
