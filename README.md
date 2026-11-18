@@ -11,7 +11,7 @@ main.py                 # escolhe modelo + datasets e roda (configuração no to
 download_data.py        # baixa e normaliza os datasets
 core/
   benchmark.py          # classe base: Example, Label, montagem do prompt, leitura dos splits
-  models.py             # backends: hf (transformers), jev (TypeSafe API), openai (ChatGPT) e mock
+  models.py             # backends: hf (transformers), jev (TypeSafe API), laya (local), openai (ChatGPT) e mock
   parsing.py            # extrai o rótulo da resposta (Verdict: X; remove <think>)
   metrics.py            # acurácia, macro-F1, P/R/F1 por classe, matriz de confusão
   runner.py             # loop de avaliação, retomável, grava resultados
@@ -109,6 +109,8 @@ Todos sem modo raciocínio (veredito direto).
 | tag | checkpoint | observação |
 |---|---|---|
 | `jev` | `jev-1.14.0` (API do TypeSafe) | pergunta estruturada (Choice); ver abaixo |
+| `laya` | `convaiinnovations/laya` (inglês, ModernBERT-large) | local, open-source; contexto de 512 tokens |
+| `laya-multilingual` | `convaiinnovations/laya` (multilingual, mmBERT-base) | local; lê até 8.192 tokens |
 | `llama3.1-8b` | `meta-llama/Llama-3.1-8B-Instruct` | |
 | `qwen3-8b` | `Qwen/Qwen3-8B` | `enable_thinking=False` |
 | `gemma4-e4b` | `google/gemma-4-E4B-it` | ~8B de parâmetros totais (4B efetivos) |
@@ -121,6 +123,19 @@ Todos sem modo raciocínio (veredito direto).
   - Em GPUs de até ~16 GB, use `--quantization 4bit` (ou `8bit`; precisa de `bitsandbytes`). Os
     resultados vão para `results/<modelo>-4bit/`, separados dos de bf16. Isso importa: quantizar muda
     um pouco as respostas, então não misture as duas condições na mesma tabela do artigo.
+- **Laya (open-source, local)**: o [Laya](https://huggingface.co/convaiinnovations/laya), da Convai Innovations
+  (Apache 2.0), é a alternativa aberta ao Jev, com a mesma interface "System One". A requisição é a mesma do
+  Jev: uma pergunta Choice com `{rótulo: definição}`, sobre o claim e a evidência. Ele roda localmente, como um
+  encoder que responde num único forward pass, sem gerar texto.
+  - **Instalação**: num venv próprio, rode `python -m pip install laya` e use o Python desse venv para rodar o
+    `main.py`, por exemplo `~/venvs/laya/bin/python main.py --model laya-multilingual`. O build CPU do PyTorch
+    é suficiente.
+  - **Checkpoints**: o `laya` (inglês) lê só **512 tokens**, contando claim, evidência, instruções e as
+    definições dos rótulos. Ele corta a evidência longa, até em claims curtos. O `laya-multilingual`, com
+    `max_len=8192`, lê tudo. Cada predição registra `truncated` e `state_tokens_dropped`, e o `metrics.json`
+    soma os cortes em `api_usage`.
+  - **Revisão fixada**: os checkpoints usam `LAYA_REVISION=reviewed`, os commits revisados pelos autores.
+    Rode uma vez com `HF_HUB_OFFLINE=0` para baixá-los.
 - **Jev (API do TypeSafe)**: o Jev ([docs](https://docs.typesafe.ai)) é um modelo "System One". Ele
   não gera texto: responde perguntas tipadas. Exporte a chave antes (`export TYPESAFE_API_KEY=...`;
   pega no [console](https://console.typesafe.ai/keys)). Ele não usa GPU.

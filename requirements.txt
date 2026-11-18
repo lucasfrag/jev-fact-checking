@@ -6,3 +6,5 @@ accelerate>=1.0      # device_map="auto"
 # bitsandbytes>=0.44 # só se usar quantization="8bit"/"4bit"
 # ChatGPT (backend "openai"):
 openai>=1.40
+# Laya (backend "laya"): instale num venv próprio e rode o main.py com o Python dele
+# laya>=0.4.8

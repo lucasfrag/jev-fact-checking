@@ -73,6 +73,8 @@ def run_dataset(backend, model_tag: str, model_cfg: dict, dataset: str, split: O
                          "output": out["choice"] if out is not None else None,
                          "probabilities": out and out["probabilities"], "confidence": out and out["confidence"],
                          "model_version": out and out["model"]}
+                    if out and out.get("extra"):
+                        r.update(out["extra"])          # ex.: Laya informa se cortou a evidência
                 else:
                     pred, parsed_by = (parse_label_detail(out, bench.labels) if out is not None
                                        else (None, "none"))

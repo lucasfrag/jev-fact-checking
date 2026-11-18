@@ -28,6 +28,12 @@ MODELS = {
     # com {rótulo: definição} (core/models.py, JevBackend). Versão fixada (jev-latest muda com o tempo).
     "jev": dict(backend="jev", model="jev-1.14.0", concurrency=8),
 
+    # Laya (Convai Innovations): alternativa open-source ao Jev, roda localmente (pacote `laya`; ver README). Mesma
+    # pergunta Choice que o Jev. "laya" = checkpoint em inglês (ModernBERT-large, 512 tokens: corta evidência longa);
+    # "laya-multilingual" = mmBERT-base lendo até 8.192 tokens (não corta nada nos nossos datasets).
+    "laya": dict(backend="laya", checkpoint="english"),
+    "laya-multilingual": dict(backend="laya", checkpoint="multilingual", max_len=8192),
+
     "llama3.1-8b": dict(_HF, model="meta-llama/Llama-3.1-8B-Instruct"),
     "qwen3-8b": dict(_HF, model="Qwen/Qwen3-8B",
                      chat_template_kwargs={"enable_thinking": False}),   # True = modo raciocínio
@@ -101,7 +107,7 @@ def main():
             split = splits.get(d) if isinstance(splits, dict) else splits
             ex = b.load(split, limit=1, seed=args.seed)[0]
             print(f"\n{'=' * 30} {d} (gold: {ex.label}) {'=' * 30}")
-            if MODELS.get(args.model, {}).get("backend") == "jev":   # requisição estruturada do Jev
+            if MODELS.get(args.model, {}).get("backend") in ("jev", "laya"):   # requisição estruturada (Choice)
                 print(json.dumps(b.build_structured(ex, include_metadata), indent=2, ensure_ascii=False))
                 continue
             for m in b.build_messages(ex, args.output_format, include_metadata):

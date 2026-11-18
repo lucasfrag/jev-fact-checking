@@ -3,6 +3,7 @@ lista de textos (None = falhou; o runner tenta de novo na próxima execução).
 
   - "hf":     o modelo do Hugging Face direto com `transformers` (generate em lote, padding à esquerda).
   - "openai": ChatGPT pela API da OpenAI (precisa de OPENAI_API_KEY e do pacote `openai`).
+  - "laya":   Laya (open-source, local; pacote `laya`), mesma interface do Jev.
   - "jev":    Jev pela API do TypeSafe (precisa de TYPESAFE_API_KEY); resposta estruturada, sem texto.
   - "mock":   rótulo aleatório, para testar o pipeline sem modelo.
 """
@@ -293,6 +294,57 @@ class JevBackend:
             return list(ex.map(self._one, requests))
 
 
+class LayaBackend:
+    """Laya (Convai Innovations, open-source "System One"): https://huggingface.co/convaiinnovations/laya
+
+    Mesma interface do Jev (pergunta Choice com {rótulo: definição}), mas roda localmente: um encoder (ModernBERT /
+    mmBERT) que responde num único forward pass, sem gerar texto. Precisa do pacote `laya` (pip install laya).
+    - checkpoint "english": ModernBERT-large, contexto de 512 tokens (claim + evidência + pergunta). Corta evidência
+      longa: o metrics.json conta os casos em api_usage.truncated.
+    - checkpoint "multilingual": mmBERT-base, lê até 8.192 tokens com max_len=8192 (nada é cortado nos nossos datasets).
+    - revisão fixada (LAYA_REVISION=reviewed = os commits revisados pelos autores), para reprodutibilidade."""
+
+    structured = True
+
+    def __init__(self, checkpoint: str = "english", max_len: Optional[int] = None, device: Optional[str] = None,
+                 batch_size: int = 8, revision: str = "reviewed"):
+        import os
+        import threading
+        os.environ.setdefault("LAYA_REVISION", revision)
+        from laya import Router
+        self.router = Router(device=device)
+        self.checkpoint, self.max_len, self.batch_size = checkpoint, max_len, batch_size
+        self.usage = {"requests": 0, "input_tokens": 0, "truncated": 0, "state_tokens_dropped": 0}
+        self.lock = threading.Lock()
+        print(f"  Laya: checkpoint={checkpoint} max_len={max_len or 'padrão'} device={device or 'auto'} "
+              f"revisão={os.environ['LAYA_REVISION']}", flush=True)
+
+    def generate_structured(self, requests: List[dict]) -> List[Optional[dict]]:
+        reqs = [{"state": r["state"], "model": self.checkpoint, "max_len": self.max_len,
+                 "questions": {"verdict": {"type": "choice", "instructions": r["instructions"],
+                                           "criteria": r["criteria"]}}}
+                for r in requests]
+        outs = self.router.predict_batch(reqs, batch_size=self.batch_size, sort_by_length=True)
+        results: List[Optional[dict]] = []
+        for out in outs:
+            ans = (out.get("answers") or {}).get("verdict")
+            if not ans:
+                results.append(None)
+                continue
+            u = out.get("usage") or {}
+            with self.lock:
+                self.usage["requests"] += 1
+                self.usage["input_tokens"] += u.get("input_tokens", 0)
+                self.usage["truncated"] += int(bool(u.get("truncated")))
+                self.usage["state_tokens_dropped"] += u.get("state_tokens_dropped", 0)
+            results.append({"choice": ans["choice"], "probabilities": ans.get("probabilities"),
+                            "confidence": ans.get("confidence"),
+                            "model": f"laya-{(out.get('routing') or {}).get('model', self.checkpoint)}",
+                            "extra": {"truncated": bool(u.get("truncated")),
+                                      "state_tokens_dropped": u.get("state_tokens_dropped", 0)}})
+        return results
+
+
 class MockBackend:
     def __init__(self, seed: int = 0, **_):
         self.rng = random.Random(seed)
@@ -306,7 +358,8 @@ class MockBackend:
         return outs
 
 
-BACKENDS = {"hf": HFBackend, "openai": OpenAIBackend, "jev": JevBackend, "mock": MockBackend}
+BACKENDS = {"hf": HFBackend, "openai": OpenAIBackend, "jev": JevBackend, "laya": LayaBackend,
+            "mock": MockBackend}
 
 
 def load_backend(cfg: dict):
