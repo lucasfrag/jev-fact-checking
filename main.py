@@ -45,7 +45,7 @@ MODELS = {
 }
 
 MODEL = "qwen3-8b"
-DATASETS = ["averitec", "fever", "liar", "scifact", "vitaminc", "climatefever"]
+DATASETS = ["averitec", "fever", "liar", "scifact", "climatefever"]
 SPLITS = None            # None = split padrão de cada dataset; "dev"; ou {"fever": "dev"}
 LIMIT = None             # None = split inteiro; N = amostra aleatória de N claims (semente SEED)
 SEED = 0

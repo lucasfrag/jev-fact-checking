@@ -20,7 +20,6 @@ benchmarks/
   fever/     benchmark.py  data/{dev,test}.jsonl
   liar/      benchmark.py  data/{train,dev,test}.jsonl
   scifact/   benchmark.py  data/{train,dev}.jsonl
-  vitaminc/  benchmark.py  data/{dev,test}.jsonl
   climatefever/ benchmark.py data/test.jsonl
 results/<modelo>/<dataset>/<split>[_n<N>]/  predictions.jsonl, metrics.json, prompt_example.txt
 results/summary.csv     # uma linha por execução
@@ -28,7 +27,7 @@ results/summary.csv     # uma linha por execução
 
 ## Uso (no servidor)
 
-Os dados não ficam no repositório: alguns datasets não permitem redistribuição, e seriam ~200 MB.
+Os dados não ficam no repositório: alguns datasets não permitem redistribuição, e somam ~85 MB.
 O `download_data.py` baixa as fontes originais e gera exatamente os mesmos arquivos em `benchmarks/*/data/`.
 
 ```bash
@@ -126,11 +125,8 @@ Todos sem modo raciocínio (veredito direto).
 | FEVER | test (= paper_test) | 9.908 | SUPPORTS, REFUTES, NOT ENOUGH INFO | sentenças da Wikipédia |
 | LIAR (LIAR-PLUS) | test | 1.273 | TRUE, MOSTLY TRUE, HALF TRUE, MOSTLY FALSE, FALSE, PANTS ON FIRE | justificativa extraída do relatório do PolitiFact |
 | SciFact | dev (o teste não tem rótulos públicos) | 300 | SUPPORTS, REFUTES, NOINFO | abstracts citados pelo claim |
-| VitaminC | test | 55.197 pares | SUPPORTS, REFUTES, NOT ENOUGH INFO | 1 sentença da Wikipédia (revisão real ou sintética) |
 | Climate-FEVER | test (split único) | 1.535 | SUPPORTS, REFUTES, NOT_ENOUGH_INFO, DISPUTED | 5 sentenças da Wikipédia |
 
-O VitaminC é grande: com geração direta no `transformers`, o test inteiro leva várias horas por modelo. Para uma amostra, use
-`--limit` (ex.: `python main.py --datasets vitaminc --limit 5000`).
 
 ### De onde vêm os rótulos e as definições
 
@@ -148,11 +144,6 @@ O VitaminC é grande: com geração direta no `transformers`, o test inteiro lev
 - **SciFact**: [guia de anotação de evidência](https://scifact.s3-us-west-2.amazonaws.com/doc/evidence-annotation-instructions.pdf),
   Seções 3.2 (direção: Supports/Contradicts) e 3.3 (suporte total/parcial, "withhold scientific
   skepticism"). Os nomes dos rótulos são os do artigo (Wadden et al., 2020, [arXiv:2004.14974](https://arxiv.org/abs/2004.14974)).
-- **VitaminC**: Seções 3.2 e 4 de Schuster et al., 2021 ([arXiv:2103.08541](https://arxiv.org/abs/2103.08541)):
-  a evidência "supports c (SUP), refute[s] it (REF), or [does] not contain enough information (NEI)",
-  e *"when an explicit contradiction was not possible, a NEI relation was used"*. Também entra a regra
-  central do dataset: o veredito segue a evidência dada, mesmo que ela contrarie o conhecimento do
-  modelo, porque as revisões sintéticas podem ser contrafactuais.
 - **Climate-FEVER**: Apêndice D de Diggelmann et al., 2020 ([arXiv:2012.00614](https://arxiv.org/abs/2012.00614)).
   O rótulo do claim é definido a partir dos vereditos de cada sentença: SUPPORTS = alguma apoia e as
   outras são NEI; REFUTES = alguma refuta e as outras são NEI; NOT_ENOUGH_INFO = todas NEI;
@@ -178,8 +169,6 @@ O VitaminC é grande: com geração direta no `transformers`, o test inteiro lev
   fica em `meta`, mas **nunca** vai para o prompt, porque descreve o veredito.
 - **SciFact**: a evidência são todos os abstracts citados pelo claim, também para NOINFO. Assim o
   formato da entrada não denuncia o rótulo (por isso não usamos só as frases-rationale).
-- **VitaminC**: cada linha é um par claim-evidência (o mesmo claim aparece com versões diferentes da
-  sentença). O `metrics.json` traz as métricas separadas por revisão real e sintética.
 - **Climate-FEVER**: as 5 sentenças foram escolhidas pelo sistema de retrieval **dos autores** e depois
   anotadas. Usamos exatamente esse conjunto, sem retrieval nosso. Os rótulos por sentença ficam em
   `meta`, fora do prompt.

@@ -163,5 +163,5 @@ class Benchmark:
 
     # ------------------------------------------------------------------ métricas extras
     def extra_metrics(self, examples: List[Example], preds: List[Optional[str]]) -> dict:
-        """Métricas específicas do dataset (ex.: LIAR binário, VitaminC real vs sintético)."""
+        """Métricas específicas do dataset (ex.: LIAR binário)."""
         return {}

@@ -7,9 +7,8 @@ from .climatefever import ClimateFEVER
 from .fever import FEVER
 from .liar import LIAR
 from .scifact import SciFact
-from .vitaminc import VitaminC
 
-REGISTRY = {b.name: b for b in (AVeriTeC, FEVER, LIAR, SciFact, VitaminC, ClimateFEVER)}
+REGISTRY = {b.name: b for b in (AVeriTeC, FEVER, LIAR, SciFact, ClimateFEVER)}
 
 
 def get_benchmark(name: str) -> Benchmark:
