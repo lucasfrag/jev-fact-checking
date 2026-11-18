@@ -34,6 +34,12 @@ MODELS = {
     "laya": dict(backend="laya", checkpoint="english"),
     "laya-multilingual": dict(backend="laya", checkpoint="multilingual", max_len=8192),
 
+    # Outros "System One" abertos (mesma pergunta Choice do Jev), rodando no próprio processo. Precisam do venv com os
+    # pacotes `lev` e `decider-ai` (~/venvs/s1; ver README) e, para ser rápidos, de GPU.
+    # ATENÇÃO (contaminação): o FEVER está no treino dos dois, e o LIAR2 no do decider (ver README).
+    "lev": dict(backend="lev", checkpoint="interfaze-ai/lev"),
+    "decider-2b": dict(backend="decider", model="Mapika/decider-2b"),
+
     "llama3.1-8b": dict(_HF, model="meta-llama/Llama-3.1-8B-Instruct"),
     "qwen3-8b": dict(_HF, model="Qwen/Qwen3-8B",
                      chat_template_kwargs={"enable_thinking": False}),   # True = modo raciocínio
@@ -93,7 +99,7 @@ def main():
     if args.list:
         print("Modelos:")
         for k, v in MODELS.items():
-            print(f"  {k:20s} {v["backend"]:5s} {v.get('model', '')}")
+            print(f"  {k:20s} {v['backend']:7s} {v.get('model') or v.get('checkpoint', '')}")
         print("Datasets:")
         for k, cls in REGISTRY.items():
             b = cls()
@@ -107,7 +113,7 @@ def main():
             split = splits.get(d) if isinstance(splits, dict) else splits
             ex = b.load(split, limit=1, seed=args.seed)[0]
             print(f"\n{'=' * 30} {d} (gold: {ex.label}) {'=' * 30}")
-            if MODELS.get(args.model, {}).get("backend") in ("jev", "laya"):   # requisição estruturada (Choice)
+            if MODELS.get(args.model, {}).get("backend") in ("jev", "laya", "lev", "decider"):   # requisição Choice
                 print(json.dumps(b.build_structured(ex, include_metadata), indent=2, ensure_ascii=False))
                 continue
             for m in b.build_messages(ex, args.output_format, include_metadata):

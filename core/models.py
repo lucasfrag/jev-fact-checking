@@ -4,6 +4,8 @@ lista de textos (None = falhou; o runner tenta de novo na próxima execução).
   - "hf":     o modelo do Hugging Face direto com `transformers` (generate em lote, padding à esquerda).
   - "openai": ChatGPT pela API da OpenAI (precisa de OPENAI_API_KEY e do pacote `openai`).
   - "laya":   Laya (open-source, local; pacote `laya`), mesma interface do Jev.
+  - "lev":    Lev (open-source, Qwen3.5-4B + LoRA; pacote `lev`), mesma interface do Jev.
+  - "decider": decider-2b (open-source, Qwen3.5-2B; pacote `decider-ai`), mesma interface do Jev.
   - "jev":    Jev pela API do TypeSafe (precisa de TYPESAFE_API_KEY); resposta estruturada, sem texto.
   - "mock":   rótulo aleatório, para testar o pipeline sem modelo.
 """
@@ -345,6 +347,92 @@ class LayaBackend:
         return results
 
 
+class _LocalSystemOne:
+    """Base dos modelos "System One" abertos que rodam no próprio processo e aceitam a requisição no formato do Jev
+    (state + pergunta Choice com criteria = {rótulo: definição}). Uma chamada por claim; a pergunta é idêntica à do
+    Jev e do Laya. Subclasses implementam `_call(state, questions) -> dict` no formato da resposta do /v1/systemone."""
+
+    structured = True
+    name = "system-one"
+
+    def __init__(self):
+        import threading
+        self.usage = {"requests": 0, "input_tokens": 0, "errors": 0}
+        self.lock = threading.Lock()
+
+    def _call(self, state, questions) -> dict:
+        raise NotImplementedError
+
+    def generate_structured(self, requests: List[dict]) -> List[Optional[dict]]:
+        results: List[Optional[dict]] = []
+        for r in requests:
+            q = {"verdict": {"type": "choice", "instructions": r["instructions"], "criteria": r["criteria"]}}
+            try:
+                out = self._call(r["state"], q)
+                ans = out["answers"]["verdict"]
+            except Exception as e:                       # um claim problemático não derruba o lote
+                print(f"    erro no {self.name} (claim pulado): {type(e).__name__}: {str(e)[:200]}", flush=True)
+                with self.lock:
+                    self.usage["errors"] += 1
+                if self.usage["requests"] == 0 and self.usage["errors"] >= 3:
+                    # nenhum acerto e 3 erros: é sistemático (ex.: sem GPU para os kernels Triton) -> para com o erro
+                    raise RuntimeError(f"{self.name}: as 3 primeiras chamadas falharam; último erro: "
+                                       f"{type(e).__name__}: {e}") from e
+                results.append(None)
+                continue
+            with self.lock:
+                self.usage["requests"] += 1
+                self.usage["input_tokens"] += (out.get("usage") or {}).get("input_tokens", 0) or 0
+            results.append({"choice": ans["choice"], "probabilities": ans.get("probabilities"),
+                            "confidence": ans.get("confidence"), "model": out.get("model") or self.name})
+        return results
+
+
+class LevBackend(_LocalSystemOne):
+    """Lev (Interfaze, Apache-2.0): LoRA sobre Qwen3.5-4B que lê a resposta dos logits, sem gerar texto.
+    https://huggingface.co/interfaze-ai/lev — pacote `lev` (pip install "lev[serve] @ git+https://github.com/
+    Abhinavexists/lev#subdirectory=packages/lev"). Precisa de GPU para ser rápido (na CPU, segundos por claim).
+    ATENÇÃO: o FEVER está nos dados de treino do Lev (parte de NLI) -> resultado no FEVER não é zero-shot."""
+
+    name = "lev"
+
+    def __init__(self, checkpoint: str = "interfaze-ai/lev", **load_kwargs):
+        super().__init__()
+        import lev
+        self.model = lev.load(checkpoint, **load_kwargs)
+        self.checkpoint = checkpoint
+        print(f"  Lev: {checkpoint}", flush=True)
+
+    def _call(self, state, questions) -> dict:
+        out = self.model.system_one(state, questions)
+        d = out.model_dump() if hasattr(out, "model_dump") else dict(out)
+        d.setdefault("model", self.checkpoint)
+        return d
+
+
+class DeciderBackend(_LocalSystemOne):
+    """decider (Mapika, Apache-2.0): Qwen3.5 com leitura direta da distribuição sobre as opções, sem gerar texto.
+    https://huggingface.co/Mapika/decider-2b — pacote `decider-ai` (precisa de transformers>=5 e flash-linear-attention).
+    ATENÇÃO: o FEVER (copenlu/fever_gold_evidence, split train) e o LIAR2 estão nos dados de treino -> no FEVER não é
+    zero-shot, e claims do test do LIAR podem ter aparecido no treino (o LIAR2 tem splits próprios)."""
+
+    name = "decider"
+
+    def __init__(self, model: str = "Mapika/decider-2b", device: Optional[str] = None, max_state_tokens: int = 32768,
+                 **kwargs):
+        super().__init__()
+        from decider.infer import Decider
+        self.model = Decider(model, device=device, **kwargs)
+        self.max_state_tokens = max_state_tokens
+        self.repo = model
+        print(f"  decider: {model} (device={device or 'auto'})", flush=True)
+
+    def _call(self, state, questions) -> dict:
+        out = self.model.system_one(state, questions, max_state_tokens=self.max_state_tokens)
+        out["model"] = f"{self.repo} ({out.get('model')})"
+        return out
+
+
 class MockBackend:
     def __init__(self, seed: int = 0, **_):
         self.rng = random.Random(seed)
@@ -359,7 +447,7 @@ class MockBackend:
 
 
 BACKENDS = {"hf": HFBackend, "openai": OpenAIBackend, "jev": JevBackend, "laya": LayaBackend,
-            "mock": MockBackend}
+            "lev": LevBackend, "decider": DeciderBackend, "mock": MockBackend}
 
 
 def load_backend(cfg: dict):

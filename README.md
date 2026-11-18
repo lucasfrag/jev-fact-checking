@@ -11,7 +11,7 @@ main.py                 # escolhe modelo + datasets e roda (configuração no to
 download_data.py        # baixa e normaliza os datasets
 core/
   benchmark.py          # classe base: Example, Label, montagem do prompt, leitura dos splits
-  models.py             # backends: hf (transformers), jev (TypeSafe API), laya (local), openai (ChatGPT) e mock
+  models.py             # backends: hf, jev (API), laya, lev, decider (System One locais), openai (ChatGPT), mock
   parsing.py            # extrai o rótulo da resposta (Verdict: X; remove <think>)
   metrics.py            # acurácia, macro-F1, P/R/F1 por classe, matriz de confusão
   runner.py             # loop de avaliação, retomável, grava resultados
@@ -121,6 +121,8 @@ Todos sem modo raciocínio (veredito direto).
 | `jev` | `jev-1.14.0` (API do TypeSafe) | pergunta estruturada (Choice); ver abaixo |
 | `laya` | `convaiinnovations/laya` (inglês, ModernBERT-large) | só comparação: contexto de 512 tokens corta a evidência |
 | `laya-multilingual` | `convaiinnovations/laya` (multilingual, mmBERT-base) | **o Laya dos experimentos**: lê até 8.192 tokens |
+| `lev` | [`interfaze-ai/lev`](https://huggingface.co/interfaze-ai/lev) (LoRA sobre Qwen3.5-4B) | System One aberto; GPU; ver contaminação |
+| `decider-2b` | [`Mapika/decider-2b`](https://huggingface.co/Mapika/decider-2b) (Qwen3.5-2B) | System One aberto; GPU; ver contaminação |
 | `llama3.1-8b` | `meta-llama/Llama-3.1-8B-Instruct` | |
 | `qwen3-8b` | `Qwen/Qwen3-8B` | `enable_thinking=False` |
 | `gemma4-e4b` | `google/gemma-4-E4B-it` | ~8B de parâmetros totais (4B efetivos) |
@@ -146,6 +148,31 @@ Todos sem modo raciocínio (veredito direto).
     soma os cortes em `api_usage`.
   - **Revisão fixada**: os checkpoints usam `LAYA_REVISION=reviewed`, os commits revisados pelos autores.
     Rode uma vez com `HF_HUB_OFFLINE=0` para baixá-los.
+- **Lev e decider-2b (System One abertos, baseados no Qwen)**: recebem a **mesma requisição** do Jev e do Laya
+  (pergunta Choice com `{rótulo: definição}`) e rodam no próprio processo (`Decider.system_one` e
+  `lev.load(...).system_one`), lendo a resposta dos logits, sem gerar texto.
+  - **Instalação**: num venv separado, para não mexer nos outros:
+
+    ```bash
+    python -m venv ~/venvs/s1
+    ```
+
+    ```bash
+    ~/venvs/s1/bin/python -m pip install torch --index-url https://download.pytorch.org/whl/cu130
+    ```
+
+    ```bash
+    ~/venvs/s1/bin/python -m pip install "transformers>=5" peft accelerate "decider-ai>=1.10.0" flash-linear-attention "lev[serve] @ git+https://github.com/Abhinavexists/lev#subdirectory=packages/lev"
+    ```
+
+    Para rodar, use o Python desse venv: `~/venvs/s1/bin/python main.py --model decider-2b` (ou `--model lev`).
+    Na primeira vez, rode com `HF_HUB_OFFLINE=0` para baixar os pesos: o decider-2b tem ~4 GB; o Lev baixa o
+    Qwen3.5-4B (9,3 GB) mais o adapter.
+  - Precisam de **GPU** para ter velocidade de experimento. Na CPU levam vários segundos por claim.
+  - **Status (18/11/2026): integração ainda não validada ponta a ponta.** O código monta a mesma requisição dos
+    outros System One, e os pacotes e pesos estão instalados em `~/venvs/s1` e `~/hf-cache`. Mas o teste na CPU
+    não terminou, porque os kernels do Qwen3.5 (flash-linear-attention) só rodam na GPU, e a GPU estava ocupada.
+    Antes de rodar tudo, teste com `--limit 5`.
 - **Jev (API do TypeSafe)**: o Jev ([docs](https://docs.typesafe.ai)) é um modelo "System One". Ele
   não gera texto: responde perguntas tipadas. Exporte a chave antes (`export TYPESAFE_API_KEY=...`;
   pega no [console](https://console.typesafe.ai/keys)). Ele não usa GPU.
@@ -230,6 +257,15 @@ fora (`INCLUIR_AMOSTRAS = True` para incluí-las).
 
 ### Decisões e ressalvas (importante para o artigo)
 
+- **Contaminação: Lev e decider-2b viram nossos datasets no treino.** Isso foi conferido no README do Lev e no
+  código de dados do `decider-ai` (`decider/data/tasks_extended.py`):
+  - **FEVER**: está no treino dos dois. O decider usa exatamente o `copenlu/fever_gold_evidence`, a nossa
+    fonte, no split `train`; nós avaliamos no `test`. Os claims são diferentes, mas a distribuição é a mesma, então
+    no FEVER esses dois modelos **não são zero-shot**.
+  - **LIAR**: o decider foi treinado no **LIAR2** (`chengxuphd/liar2`), uma versão estendida do LIAR com splits
+    próprios. Declarações do nosso test podem ter aparecido no treino.
+  - Jev e Laya não publicam os dados de treino em detalhe, então não dá para verificar a contaminação deles.
+  - **No artigo, reporte isso junto dos resultados** de FEVER e LIAR desses modelos.
 - **Laya: usamos o `laya-multilingual`, não o `laya` (inglês), por causa do tamanho do contexto.** O
   checkpoint em inglês lê só 512 tokens, contando claim, evidência, instruções e as definições dos rótulos.
   Com isso ele corta a evidência: num teste com 16 claims por dataset, cortou 8 de 16 no SciFact e 2 de 16 no
