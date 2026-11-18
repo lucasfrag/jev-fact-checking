@@ -161,6 +161,27 @@ class Benchmark:
         return [{"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": "\n\n".join(parts)}]
 
+    # ------------------------------------------------------------------ requisição estruturada (Jev)
+    def build_structured(self, ex: Example, include_metadata: bool = True) -> dict:
+        """Mesmo conteúdo do prompt, no formato de uma pergunta Choice (System One / Jev):
+        `state` = claim + metadados + evidência (o mesmo texto que os LLMs veem);
+        `instructions` = tarefa + regras; `criteria` = {rótulo: definição oficial}."""
+        state = {"claim": ex.claim}
+        if include_metadata:
+            for k, v in self.claim_metadata(ex):
+                if v:
+                    state[k.lower().replace(" ", "_")] = v
+        state["evidence"] = self.format_evidence(ex)
+        task = self.task.removeprefix("Task: ")
+        instructions = {
+            "task": task,
+            "question": "What is the verdict for `claim`, based only on `evidence`?",
+            "guidelines": list(self.guidelines) + [
+                "Use only the information in `evidence` (and the claim's own details), not outside knowledge."],
+        }
+        return {"state": state, "instructions": instructions,
+                "criteria": {l.name: l.definition for l in self.labels}}
+
     # ------------------------------------------------------------------ métricas extras
     def extra_metrics(self, examples: List[Example], preds: List[Optional[str]]) -> dict:
         """Métricas específicas do dataset (ex.: LIAR binário)."""

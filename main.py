@@ -5,6 +5,7 @@ Edite a seção CONFIGURAÇÃO abaixo (ou passe as opções na linha de comando)
     python main.py                                   # usa MODEL / DATASETS daqui
     python main.py --model qwen3-8b --datasets liar scifact --limit 50
     python main.py --show-prompt --datasets averitec  # só imprime um prompt de exemplo
+    python main.py --show-prompt --model jev           # a requisição que vai para o Jev
     python main.py --list                            # lista modelos e datasets
 
 Rode `python download_data.py` uma vez antes. Detalhes no README.md.
@@ -12,6 +13,7 @@ Rode `python download_data.py` uma vez antes. Detalhes no README.md.
 from __future__ import annotations
 
 import argparse
+import json
 
 from benchmarks import REGISTRY, get_benchmark
 
@@ -22,8 +24,9 @@ from benchmarks import REGISTRY, get_benchmark
 # Todos sem modo raciocínio (veredito direto).
 _HF = dict(backend="hf", dtype="bfloat16", batch_size=8)
 MODELS = {
-    # TODO Jev: coloque o id do HF ou o caminho local do checkpoint.
-    "jev": dict(_HF, model="TODO/jev"),
+    # Jev (TypeSafe) pela API: exporte TYPESAFE_API_KEY. Não gera texto: cada claim vira uma pergunta Choice
+    # com {rótulo: definição} (core/models.py, JevBackend). Versão fixada (jev-latest muda com o tempo).
+    "jev": dict(backend="jev", model="jev-1.14.0", concurrency=8),
 
     "llama3.1-8b": dict(_HF, model="meta-llama/Llama-3.1-8B-Instruct"),
     "qwen3-8b": dict(_HF, model="Qwen/Qwen3-8B",
@@ -90,6 +93,9 @@ def main():
             split = splits.get(d) if isinstance(splits, dict) else splits
             ex = b.load(split, limit=1, seed=args.seed)[0]
             print(f"\n{'=' * 30} {d} (gold: {ex.label}) {'=' * 30}")
+            if MODELS.get(args.model, {}).get("backend") == "jev":   # requisição estruturada do Jev
+                print(json.dumps(b.build_structured(ex, include_metadata), indent=2, ensure_ascii=False))
+                continue
             for m in b.build_messages(ex, args.output_format, include_metadata):
                 print(f"<<{m['role']}>>\n{m['content']}\n")
         return

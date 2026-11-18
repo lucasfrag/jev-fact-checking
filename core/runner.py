@@ -48,19 +48,35 @@ def run_dataset(backend, model_tag: str, model_cfg: dict, dataset: str, split: O
     print(f"\n== {model_tag} | {dataset}/{split}: {len(exs)} claims, {len(done)} já feitos, "
           f"{len(todo)} a fazer -> {out_dir}", flush=True)
 
-    msgs0 = bench.build_messages(exs[0], output_format, include_metadata)
+    structured = getattr(backend, "structured", False)   # Jev: pergunta Choice, sem texto livre
     with open(os.path.join(out_dir, "prompt_example.txt"), "w", encoding="utf-8") as f:
-        f.write("\n\n".join(f"<<{m['role']}>>\n{m['content']}" for m in msgs0))
+        if structured:
+            f.write(json.dumps(bench.build_structured(exs[0], include_metadata), indent=2, ensure_ascii=False))
+        else:
+            msgs0 = bench.build_messages(exs[0], output_format, include_metadata)
+            f.write("\n\n".join(f"<<{m['role']}>>\n{m['content']}" for m in msgs0))
 
     usage0 = dict(getattr(backend, "usage", {}) or {})
     t0 = time.time()
     for b in range(0, len(todo), chunk_size):
         chunk = todo[b:b + chunk_size]
-        outs = backend.generate([bench.build_messages(e, output_format, include_metadata) for e in chunk])
+        if structured:
+            outs = backend.generate_structured([bench.build_structured(e, include_metadata) for e in chunk])
+        else:
+            outs = backend.generate([bench.build_messages(e, output_format, include_metadata) for e in chunk])
         with open(pred_path, "a", encoding="utf-8") as f:
             for e, out in zip(chunk, outs):
-                pred, parsed_by = parse_label_detail(out, bench.labels) if out is not None else (None, "none")
-                r = {"id": e.id, "gold": e.label, "pred": pred, "parsed_by": parsed_by, "output": out}
+                if structured:
+                    ok = out is not None and out["choice"] in bench.label_names
+                    r = {"id": e.id, "gold": e.label, "pred": out["choice"] if ok else None,
+                         "parsed_by": "structured" if ok else "none",
+                         "output": out["choice"] if out is not None else None,
+                         "probabilities": out and out["probabilities"], "confidence": out and out["confidence"],
+                         "model_version": out and out["model"]}
+                else:
+                    pred, parsed_by = (parse_label_detail(out, bench.labels) if out is not None
+                                       else (None, "none"))
+                    r = {"id": e.id, "gold": e.label, "pred": pred, "parsed_by": parsed_by, "output": out}
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
                 if out is not None:
                     done[e.id] = r
@@ -75,7 +91,7 @@ def run_dataset(backend, model_tag: str, model_cfg: dict, dataset: str, split: O
         metrics["api_usage"] = {k: v - usage0.get(k, 0) for k, v in backend.usage.items()}
         print(f"   uso da API: {metrics['api_usage']}", flush=True)
     metrics["parsed_by"] = {k: sum(done[e.id].get("parsed_by") == k for e in scored)
-                            for k in ("verdict", "exact", "fallback", "none")}
+                            for k in ("verdict", "exact", "fallback", "structured", "none")}
     metrics.update(bench.extra_metrics(scored, preds))
     metrics.update({"model": model_tag, "model_config": model_cfg, "dataset": dataset, "split": split,
                     "limit": limit, "seed": seed, "output_format": output_format,

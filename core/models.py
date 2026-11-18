@@ -3,6 +3,7 @@ lista de textos (None = falhou; o runner tenta de novo na próxima execução).
 
   - "hf":     o modelo do Hugging Face direto com `transformers` (generate em lote, padding à esquerda).
   - "openai": ChatGPT pela API da OpenAI (precisa de OPENAI_API_KEY e do pacote `openai`).
+  - "jev":    Jev pela API do TypeSafe (precisa de TYPESAFE_API_KEY); resposta estruturada, sem texto.
   - "mock":   rótulo aleatório, para testar o pipeline sem modelo.
 """
 from __future__ import annotations
@@ -208,6 +209,80 @@ class OpenAIBackend:
             return list(ex.map(self._one, batch))
 
 
+class JevBackend:
+    """Jev (TypeSafe, modelo "System One") pela API: https://docs.typesafe.ai
+
+    O Jev não gera texto: responde perguntas tipadas. Cada claim vira UMA pergunta Choice com
+    `criteria` = {rótulo: definição oficial} e `state` = claim + evidência (Benchmark.build_structured).
+    A resposta traz o rótulo escolhido, a probabilidade de cada rótulo e a confiança.
+    Chave na variável de ambiente `api_key_env` (padrão TYPESAFE_API_KEY). Usa só a biblioteca padrão."""
+
+    structured = True
+    URL = "https://api.typesafe.ai/v1/systemone"
+
+    def __init__(self, model: str = "jev-1.14.0", api_key_env: str = "TYPESAFE_API_KEY",
+                 base_url: Optional[str] = None, concurrency: int = 8, retries: int = 8,
+                 timeout: float = 120):
+        import os
+        import threading
+        self.key = os.environ.get(api_key_env)
+        if not self.key:
+            raise RuntimeError(f"defina a variável de ambiente {api_key_env} com a chave da API do TypeSafe")
+        self.model, self.url = model, base_url or self.URL
+        self.concurrency, self.retries, self.timeout = concurrency, retries, timeout
+        self.usage = {"requests": 0, "input_tokens": 0, "output_tokens": 0}
+        self.lock = threading.Lock()
+
+    def _post(self, body: dict) -> Optional[dict]:
+        import json
+        import time
+        import urllib.error
+        import urllib.request
+        data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        for attempt in range(1, self.retries + 1):
+            req = urllib.request.Request(self.url, data=data, method="POST", headers={
+                "Authorization": f"Bearer {self.key}", "Content-Type": "application/json"})
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                    return json.loads(r.read())
+            except urllib.error.HTTPError as e:
+                detail = e.read().decode("utf-8", "replace")[:300]
+                if e.code in (401, 403):
+                    raise RuntimeError(f"Jev: chave inválida ou sem acesso ({e.code}): {detail}") from None
+                if e.code == 422:                        # pergunta malformada: erro sistemático, para tudo
+                    raise RuntimeError(f"Jev: requisição inválida (422): {detail}") from None
+                if e.code in (400, 413):                 # ex.: max_tokens_exceeded -> pula só este claim
+                    print(f"    erro {e.code} do Jev (exemplo pulado): {detail}", flush=True)
+                    return None
+                wait = float(e.headers.get("retry-after") or min(60, 2 ** attempt))
+                print(f"    Jev {e.code}; nova tentativa em {wait:.0f}s", flush=True)
+            except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+                wait = min(60, 2 ** attempt)
+                print(f"    erro de rede com o Jev ({type(e).__name__}); nova tentativa em {wait}s", flush=True)
+            time.sleep(wait)
+        return None
+
+    def _one(self, request: dict) -> Optional[dict]:
+        body = {"model": self.model, "state": request["state"],
+                "questions": {"verdict": {"type": "choice", "instructions": request["instructions"],
+                                          "criteria": request["criteria"]}}}
+        resp = self._post(body)
+        if resp is None:
+            return None
+        ans = resp["answers"]["verdict"]
+        with self.lock:
+            self.usage["requests"] += 1
+            for k in ("input_tokens", "output_tokens"):
+                self.usage[k] += (resp.get("usage") or {}).get(k, 0)
+        return {"choice": ans["choice"], "probabilities": ans.get("probabilities"),
+                "confidence": ans.get("confidence"), "model": resp.get("model")}
+
+    def generate_structured(self, requests: List[dict]) -> List[Optional[dict]]:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(self.concurrency) as ex:
+            return list(ex.map(self._one, requests))
+
+
 class MockBackend:
     def __init__(self, seed: int = 0, **_):
         self.rng = random.Random(seed)
@@ -221,7 +296,7 @@ class MockBackend:
         return outs
 
 
-BACKENDS = {"hf": HFBackend, "openai": OpenAIBackend, "mock": MockBackend}
+BACKENDS = {"hf": HFBackend, "openai": OpenAIBackend, "jev": JevBackend, "mock": MockBackend}
 
 
 def load_backend(cfg: dict):

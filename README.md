@@ -11,7 +11,7 @@ main.py                 # escolhe modelo + datasets e roda (configuração no to
 download_data.py        # baixa e normaliza os datasets
 core/
   benchmark.py          # classe base: Example, Label, montagem do prompt, leitura dos splits
-  models.py             # backends: hf (transformers), openai (ChatGPT via API) e mock
+  models.py             # backends: hf (transformers), jev (TypeSafe API), openai (ChatGPT) e mock
   parsing.py            # extrai o rótulo da resposta (Verdict: X; remove <think>)
   metrics.py            # acurácia, macro-F1, P/R/F1 por classe, matriz de confusão
   runner.py             # loop de avaliação, retomável, grava resultados
@@ -90,7 +90,7 @@ Todos sem modo raciocínio (veredito direto).
 
 | tag | checkpoint | observação |
 |---|---|---|
-| `jev` | **TODO** | colocar o id do HF ou o caminho do checkpoint |
+| `jev` | `jev-1.14.0` (API do TypeSafe) | pergunta estruturada (Choice); ver abaixo |
 | `llama3.1-8b` | `meta-llama/Llama-3.1-8B-Instruct` | |
 | `qwen3-8b` | `Qwen/Qwen3-8B` | `enable_thinking=False` |
 | `gemma4-e4b` | `google/gemma-4-E4B-it` | ~8B de parâmetros totais (4B efetivos) |
@@ -101,6 +101,20 @@ Todos sem modo raciocínio (veredito direto).
 - **Memória**: um 8B em bf16 ocupa ~16 GB + o KV cache do lote. Se der OOM, o backend reduz o
   `batch_size` sozinho. Também dá para fixar um `batch_size` menor ou usar `quantization="8bit"`/`"4bit"`
   (precisa de `bitsandbytes`) na entrada do modelo em `MODELS`. Com GPU grande, aumente o `batch_size`.
+- **Jev (API do TypeSafe)**: o Jev ([docs](https://docs.typesafe.ai)) é um modelo "System One". Ele
+  não gera texto: responde perguntas tipadas. Exporte a chave antes (`export TYPESAFE_API_KEY=...`;
+  pega no [console](https://console.typesafe.ai/keys)). Ele não usa GPU.
+  - Cada claim vira **uma pergunta Choice**. `state` leva o claim, os metadados e a evidência, no mesmo
+    texto que os LLMs recebem. `instructions` leva a tarefa e as regras do guia. `criteria` leva
+    `{rótulo: definição oficial}`. O conteúdo é o mesmo do prompt dos LLMs, só que no formato do Jev.
+    Para ver a requisição exata: `python main.py --show-prompt --model jev`.
+  - A resposta é o rótulo direto, sem parsing (`parsed_by = "structured"`). Cada linha do
+    `predictions.jsonl` guarda também a `probabilities` de cada rótulo e a `confidence`, o que serve
+    para análises de calibração.
+  - A versão está fixada em `jev-1.14.0`, porque o alias `jev-latest` muda com novas versões. Cobra só
+    pelos tokens de entrada (US$ 0,042 por milhão); o `metrics.json` registra os tokens em `api_usage`.
+  - Não precisa de pacote extra: a chamada HTTP usa a biblioteca padrão, com novas tentativas em
+    429/529/5xx.
 - **ChatGPT (API)**: exporte a chave antes de rodar (`export OPENAI_API_KEY=...`). A chave nunca vai
   para o código. Requisições em paralelo (`concurrency=8`), com novas tentativas em rate limit, timeout
   ou erro 5xx.
