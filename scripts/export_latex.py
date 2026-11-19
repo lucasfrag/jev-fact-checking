@@ -92,8 +92,7 @@ def collect(results_dir):
 
 
 def model_label(r):
-    name = MODEL_NAMES.get(r["base"], r["base"])
-    return name + (r"\textsuperscript{q}" if r["quant"] else "")
+    return MODEL_NAMES.get(r["base"], r["base"])   # a quantização (8-bit) é dita no texto, não na tabela
 
 
 def sort_key(tag_base):
@@ -113,14 +112,12 @@ def best(values):
     return max(full) if full else None
 
 
-def notes(runs, quant_used):
-    parts = []
+def notes(runs, legend=""):
+    parts = [legend] if legend else []
     if any(r["n"] < r["total"] for r in runs):
         parts.append(r"$^\dag$Partial run (still in progress): "
                      + "; ".join(f"{model_label(r)} on {DATASET_NAMES[r['dataset']]} {r['n']}/{r['total']}"
                                  for r in runs if r["n"] < r["total"]) + ".")
-    if quant_used:
-        parts.append(r"\textsuperscript{q}8-bit quantized weights.")
     return " ".join(parts)
 
 
@@ -131,8 +128,7 @@ def main_table(runs):
                                                             sort_key(model_info(t)[0]), t))
     cols = "l" + "cc" * len(datasets)
     out = [HEADER, r"\begin{table*}[t]", r"\centering",
-           r"\caption{Accuracy (Acc) and macro-F1 (F1), in \%, with the original evidence of each dataset. "
-           r"Best complete result per column in bold.}", r"\label{tab:main}",
+           r"\caption{Accuracy (Acc) and macro-F1 (F1), in \%, on each dataset.}", r"\label{tab:main}",
            r"\setlength{\tabcolsep}{4pt}", rf"\begin{{tabular}}{{{cols}}}", r"\toprule",
            "Model & " + " & ".join(rf"\multicolumn{{2}}{{c}}{{{DATASET_NAMES[d]}}}" for d in datasets) + r" \\",
            "".join(rf"\cmidrule(lr){{{2 + 2 * i}-{3 + 2 * i}}}" for i in range(len(datasets))),
@@ -163,7 +159,7 @@ def main_table(runs):
                       fmt(f1, not partial and f1 == bests[d][1], partial)]
         out.append(model_label(any_run) + " & " + " & ".join(cells) + r" \\")
     out += [r"\bottomrule", r"\end{tabular}"]
-    n = notes(runs, any(r["quant"] for r in runs))
+    n = notes(runs, "Best complete result per column in bold.")
     if n:
         out.append(rf"\par\smallskip\parbox{{\textwidth}}{{\footnotesize {n}}}")
     out.append(r"\end{table*}")
@@ -181,7 +177,7 @@ def per_class_table(runs, dataset):
     best_f1 = {l: best([(r["m"]["per_class"][l]["f1"], r["n"] < r["total"]) for r in rs]) for l in labels}
     best_macro = best([(r["m"]["macro_f1"], r["n"] < r["total"]) for r in rs])
     out = [HEADER, r"\begin{table}[t]", r"\centering",
-           rf"\caption{{Per-class F1 (\%) on {name} ({rs[0]['split']} split). {legend}.}}",
+           rf"\caption{{Per-class F1 (\%) on {name} ({rs[0]['split']} split).}}",
            rf"\label{{tab:perclass-{dataset}}}", r"\setlength{\tabcolsep}{4pt}", r"\footnotesize",
            r"\begin{adjustbox}{max width=\columnwidth}", rf"\begin{{tabular}}{{l{'c' * len(labels)}c}}", r"\toprule",
            "Model & " + " & ".join(abbr) + r" & Macro \\", r"\midrule"]
@@ -192,7 +188,7 @@ def per_class_table(runs, dataset):
         cells.append(fmt(r["m"]["macro_f1"], not partial and r["m"]["macro_f1"] == best_macro, partial))
         out.append(model_label(r) + " & " + " & ".join(cells) + r" \\")
     out += [r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}"]
-    n = notes(rs, any(r["quant"] for r in rs))
+    n = notes(rs, legend + ".")
     if n:
         out.append(rf"\par\smallskip\parbox{{\columnwidth}}{{\footnotesize {n}}}")
     out.append(r"\end{table}")
