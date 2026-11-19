@@ -422,22 +422,6 @@ class LevBackend(_LocalSystemOne):
         return d
 
 
-def _block_gpu_only_kernels():
-    """Esconde o flash-linear-attention e o causal_conv1d (kernels Triton, só de GPU) para o Qwen3.5 rodar na CPU.
-    Sem eles, o transformers usa a implementação de referência em PyTorch das mesmas operações (mais lenta, mas
-    equivalente). Com eles instalados e sem GPU, o Triton falha com "0 active drivers"."""
-    import importlib.abc
-    import sys
-
-    class _Block(importlib.abc.MetaPathFinder):
-        def find_spec(self, name, path=None, target=None):
-            if name == "fla" or name.startswith(("fla.", "causal_conv1d")):
-                raise ImportError(f"{name}: desativado para rodar na CPU")
-
-    if not any(isinstance(f, _Block) for f in sys.meta_path):
-        sys.meta_path.insert(0, _Block())
-
-
 class DeciderBackend(_LocalSystemOne):
     """decider (Mapika, Apache-2.0): Qwen3.5 com leitura direta da distribuição sobre as opções, sem gerar texto.
     https://huggingface.co/Mapika/decider-2b — pacote `decider-ai` (precisa de transformers>=5 e flash-linear-attention).
@@ -449,11 +433,6 @@ class DeciderBackend(_LocalSystemOne):
     def __init__(self, model: str = "Mapika/decider-2b", device: Optional[str] = None, max_state_tokens: int = 32768,
                  **kwargs):
         super().__init__()
-        import torch
-        if device is None and not torch.cuda.is_available():
-            device = "cpu"
-        if device == "cpu":
-            _block_gpu_only_kernels()
         from decider.infer import Decider
         self.model = Decider(model, device=device, **kwargs)
         self.max_state_tokens = max_state_tokens

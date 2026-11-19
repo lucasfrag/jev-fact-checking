@@ -38,7 +38,7 @@ export HF_HOME HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-1} LAYA_REVISION=${LAYA_REVISION
 export OMP_NUM_THREADS=$THREADS MKL_NUM_THREADS=$THREADS
 export CUDA_VISIBLE_DEVICES=${LAYA_CUDA_VISIBLE_DEVICES-}   # vazio = CPU (o venv tem torch com CUDA; não disputar a GPU)
 mkdir -p logs
-LOG=${LOG:-logs/laya.log}   # MODEL=decider-2b LOG=logs/decider_cpu.log: o mesmo vigia serve para o decider na CPU
+LOG=logs/laya.log
 
 exec 9>"${LOCK:-/tmp/jev_fact_checking_laya.lock}"
 flock -n 9 || { echo "já existe uma execução do Laya em andamento (lock)"; exit 1; }
