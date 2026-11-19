@@ -5,14 +5,14 @@
 #   setsid nohup bash scripts/run_system_one_gpu.sh > /dev/null 2>&1 &          # log em logs/system_one_gpu.log
 #   MODELS=lev DATASETS=fever bash scripts/run_system_one_gpu.sh
 #
-# Variáveis: MODELS (padrão "lev decider-2b"), DATASETS (padrão: os 4 menores), PY (Python com `lev` e `decider`,
+# Variáveis: MODELS (padrão "lev"; o decider-2b também roda na CPU, com o vigia de travamento do run_laya.sh), DATASETS (padrão: os 4 menores), PY (Python com `lev` e `decider`,
 #   padrão ~/venvs/s1, Python 3.12), MAX_TRIES (padrão 8, por modelo), CHUNK (padrão 64).
 # - Segfault ao iniciar o CUDA (intermitente nesta máquina): relança e retoma do último checkpoint.
 # - Erro sistemático (ex.: pacote faltando, sem GPU): o backend para depois de 3 erros sem nenhum acerto.
 set -u
 cd "$(dirname "$0")/.."
 PY=${PY:-"$HOME/venvs/s1/bin/python"}
-MODELS=${MODELS:-"lev decider-2b"}
+MODELS=${MODELS:-"lev"}   # o decider-2b roda na CPU (scripts/run_laya.sh com MODEL=decider-2b)
 DATASETS=${DATASETS:-"averitec scifact liar climatefever"}
 MAX_TRIES=${MAX_TRIES:-8}
 CHUNK=${CHUNK:-64}
