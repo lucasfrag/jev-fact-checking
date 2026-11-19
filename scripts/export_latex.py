@@ -43,7 +43,7 @@ MODEL_NAMES = {"jev": "Jev", "laya-multilingual": "Laya (multilingual)", "laya":
                "decider-2b": "decider-2b", "llama3.1-8b": "Llama-3.1-8B", "qwen3-8b": "Qwen3-8B",
                "gemma4-e4b": "Gemma-4-E4B", "deepseek-r1-8b": "DeepSeek-R1-8B",
                "chatgpt": "GPT-6 Luna", "chatgpt-terra": "GPT-6.1 Terra",
-               "gpt-4o-mini": "GPT-4o-mini", "gpt-5-mini": "GPT-5-mini", "gpt-5-nano": "GPT-5-nano"}
+               "gpt-5-mini": "GPT-5-mini", "gpt-5-nano": "GPT-5-nano", "gpt-4o-mini": "GPT-4o-mini"}  # ordem das tabelas: 6, 5, 4
 MODEL_ORDER = list(MODEL_NAMES)
 SYSTEM_ONE = {"jev", "laya", "lev", "decider"}
 KIND_ORDER = ["System One", "Open LLM", "Proprietary LLM"]
