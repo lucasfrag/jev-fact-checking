@@ -42,9 +42,12 @@ LABEL_ABBR = {
 MODEL_NAMES = {"jev": "Jev", "laya-multilingual": "Laya (multilingual)", "laya": "Laya (English)", "lev": "Lev",
                "decider-2b": "decider-2b", "llama3.1-8b": "Llama-3.1-8B", "qwen3-8b": "Qwen3-8B",
                "gemma4-e4b": "Gemma-4-E4B", "deepseek-r1-8b": "DeepSeek-R1-8B",
-               "chatgpt": "GPT-6 Luna", "chatgpt-terra": "GPT-6.1 Terra"}
+               "chatgpt": "GPT-6 Luna", "chatgpt-terra": "GPT-6.1 Terra",
+               "gpt-4o-mini": "GPT-4o-mini", "gpt-5-mini": "GPT-5-mini", "gpt-5-nano": "GPT-5-nano"}
 MODEL_ORDER = list(MODEL_NAMES)
 SYSTEM_ONE = {"jev", "laya", "lev", "decider"}
+KIND_ORDER = ["System One", "Open LLM", "Proprietary LLM"]
+KIND_HEADING = {"System One": "System One models", "Open LLM": "Open LLMs ($\\sim$8B)", "Proprietary LLM": "Proprietary LLMs (API)"}
 
 HEADER = "% Gerado por jev-fact-checking/scripts/export_latex.py -- não edite à mão (rode o script de novo).\n"
 
@@ -65,7 +68,8 @@ def model_info(tag):
         if tag.endswith(q):
             base, quant = tag[: -len(q)], q[1:]
     backend = MODELS.get(base, {}).get("backend")
-    return base, quant, ("System One" if backend in SYSTEM_ONE else "LLM")
+    kind = "System One" if backend in SYSTEM_ONE else ("Proprietary LLM" if backend == "openai" else "Open LLM")
+    return base, quant, kind
 
 
 def collect(results_dir):
@@ -123,7 +127,7 @@ def notes(runs, quant_used):
 def main_table(runs):
     datasets = [d for d in REGISTRY if any(r["dataset"] == d for r in runs)]
     by = {(r["tag"], r["dataset"]): r for r in runs}
-    tags = sorted({r["tag"] for r in runs}, key=lambda t: (model_info(t)[2] != "System One",
+    tags = sorted({r["tag"] for r in runs}, key=lambda t: (KIND_ORDER.index(model_info(t)[2]),
                                                             sort_key(model_info(t)[0]), t))
     cols = "l" + "cc" * len(datasets)
     out = [HEADER, r"\begin{table*}[t]", r"\centering",
@@ -144,7 +148,7 @@ def main_table(runs):
         if kind != kind_prev:
             if kind_prev is not None:
                 out.append(r"\midrule")
-            out.append(rf"\multicolumn{{{1 + 2 * len(datasets)}}}{{l}}{{\textit{{{kind} models}}}} \\")
+            out.append(rf"\multicolumn{{{1 + 2 * len(datasets)}}}{{l}}{{\textit{{{KIND_HEADING[kind]}}}}} \\")
             kind_prev = kind
         any_run = next(r for r in runs if r["tag"] == tag)
         cells = []
@@ -168,7 +172,7 @@ def main_table(runs):
 
 def per_class_table(runs, dataset):
     rs = sorted([r for r in runs if r["dataset"] == dataset],
-                key=lambda r: (r["kind"] != "System One", sort_key(r["base"]), r["tag"]))
+                key=lambda r: (KIND_ORDER.index(r["kind"]), sort_key(r["base"]), r["tag"]))
     labels = get_benchmark(dataset).label_names
     name = DATASET_NAMES[dataset]
     abbr = [LABEL_ABBR.get(l, l) for l in labels]

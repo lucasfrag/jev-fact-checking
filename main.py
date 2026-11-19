@@ -58,6 +58,13 @@ MODELS = {
     "chatgpt": dict(backend="openai", model="gpt-6-luna", reasoning_effort="none", concurrency=8),
     "chatgpt-terra": dict(backend="openai", model="gpt-6.1-terra", reasoning_effort="none", concurrency=8),
     # exemplo com raciocínio: dict(backend="openai", model="gpt-6.2-sol", reasoning_effort="low", max_tokens=4096)
+    # Gerações anteriores, para comparar com a literatura. O gpt-4o-mini não raciocina (temperature=0).
+    # A família GPT-5 sempre raciocina: "minimal" é o mínimo, e o raciocínio conta como token de saída.
+    "gpt-4o-mini": dict(backend="openai", model="gpt-4o-mini", concurrency=8),
+    "gpt-5-mini": dict(backend="openai", model="gpt-5-mini", reasoning_effort="minimal", max_tokens=2048,
+                       concurrency=8),
+    "gpt-5-nano": dict(backend="openai", model="gpt-5-nano", reasoning_effort="minimal", max_tokens=2048,
+                       concurrency=8),
 
     # pipeline sem modelo (rótulos aleatórios), para testar
     "mock": dict(backend="mock"),

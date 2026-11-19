@@ -196,6 +196,9 @@ class OpenAIBackend:
                     if r.usage:
                         self.usage["prompt_tokens"] += r.usage.prompt_tokens or 0
                         self.usage["completion_tokens"] += r.usage.completion_tokens or 0
+                        det = getattr(r.usage, "completion_tokens_details", None)   # raciocínio (já incluso acima)
+                        self.usage["reasoning_tokens"] = (self.usage.get("reasoning_tokens", 0)
+                                                          + (getattr(det, "reasoning_tokens", 0) or 0))
                 return r.choices[0].message.content or ""
             except openai.BadRequestError as e:
                 if "reasoning_effort" in self.params and re.search(r"reasoning[._]effort", str(e), re.I):
@@ -209,6 +212,15 @@ class OpenAIBackend:
                 return None
             except (openai.AuthenticationError, openai.PermissionDeniedError, openai.NotFoundError):
                 raise                                    # chave/modelo errados: não adianta insistir
+            except openai.RateLimitError as e:
+                code = getattr(e, "code", None) or ""   # sem crédito vem como 429, mas não passa esperando
+                if code in ("credit_balance_exhausted", "insufficient_quota") or "no credits" in str(e):
+                    raise RuntimeError(f"a conta da OpenAI está sem crédito ({code}): adicione em "
+                                       "platform.openai.com > Settings > Billing") from None
+                attempt += 1
+                wait = min(60, 2 ** attempt)
+                print(f"    limite de requisições da API; nova tentativa em {wait}s", flush=True)
+                time.sleep(wait)
             except Exception as e:                       # rate limit, timeout, 5xx, rede
                 attempt += 1
                 wait = min(60, 2 ** attempt)
