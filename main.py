@@ -49,6 +49,9 @@ MODELS = {
     # Qwen3 com enable_thinking=False). DeepSeek recomenda não usar system prompt -> merge_system.
     "deepseek-r1-8b": dict(_HF, model="deepseek-ai/DeepSeek-R1-Distill-Llama-8B",
                            empty_think=True, merge_system=True),
+    # Mistral-7B-Instruct v0.3: baseline aberto comum na literatura de fact-checking. O template dele não tem papel
+    # system; o render() junta o system na mensagem do usuário quando o template recusa.
+    "mistral-7b": dict(_HF, model="mistralai/Mistral-7B-Instruct-v0.3"),
 
     # ChatGPT pela API da OpenAI: exporte OPENAI_API_KEY antes de rodar (custa por token; use --limit para testar).
     # Para outro modelo, troque `model` ou crie outra entrada. Os modelos atuais são de raciocínio:
