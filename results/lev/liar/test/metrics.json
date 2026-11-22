@@ -1,0 +1,144 @@
+{
+  "n": 1273,
+  "accuracy": 0.4053,
+  "macro_f1": 0.4021,
+  "micro_f1": 0.4053,
+  "invalid": 0,
+  "per_class": {
+    "TRUE": {
+      "precision": 0.6463,
+      "recall": 0.4524,
+      "f1": 0.5322,
+      "support": 210
+    },
+    "MOSTLY TRUE": {
+      "precision": 0.4933,
+      "recall": 0.2972,
+      "f1": 0.3709,
+      "support": 249
+    },
+    "HALF TRUE": {
+      "precision": 0.4033,
+      "recall": 0.2744,
+      "f1": 0.3266,
+      "support": 266
+    },
+    "MOSTLY FALSE": {
+      "precision": 0.2701,
+      "recall": 0.4764,
+      "f1": 0.3447,
+      "support": 212
+    },
+    "FALSE": {
+      "precision": 0.3927,
+      "recall": 0.6048,
+      "f1": 0.4762,
+      "support": 248
+    },
+    "PANTS ON FIRE": {
+      "precision": 0.5897,
+      "recall": 0.2614,
+      "f1": 0.3622,
+      "support": 88
+    }
+  },
+  "confusion": {
+    "TRUE": {
+      "TRUE": 95,
+      "MOSTLY TRUE": 42,
+      "HALF TRUE": 18,
+      "MOSTLY FALSE": 24,
+      "FALSE": 30,
+      "PANTS ON FIRE": 1,
+      "INVALID": 0
+    },
+    "MOSTLY TRUE": {
+      "TRUE": 30,
+      "MOSTLY TRUE": 74,
+      "HALF TRUE": 48,
+      "MOSTLY FALSE": 71,
+      "FALSE": 26,
+      "PANTS ON FIRE": 0,
+      "INVALID": 0
+    },
+    "HALF TRUE": {
+      "TRUE": 6,
+      "MOSTLY TRUE": 20,
+      "HALF TRUE": 73,
+      "MOSTLY FALSE": 113,
+      "FALSE": 50,
+      "PANTS ON FIRE": 4,
+      "INVALID": 0
+    },
+    "MOSTLY FALSE": {
+      "TRUE": 11,
+      "MOSTLY TRUE": 8,
+      "HALF TRUE": 14,
+      "MOSTLY FALSE": 101,
+      "FALSE": 73,
+      "PANTS ON FIRE": 5,
+      "INVALID": 0
+    },
+    "FALSE": {
+      "TRUE": 5,
+      "MOSTLY TRUE": 6,
+      "HALF TRUE": 25,
+      "MOSTLY FALSE": 56,
+      "FALSE": 150,
+      "PANTS ON FIRE": 6,
+      "INVALID": 0
+    },
+    "PANTS ON FIRE": {
+      "TRUE": 0,
+      "MOSTLY TRUE": 0,
+      "HALF TRUE": 3,
+      "MOSTLY FALSE": 9,
+      "FALSE": 53,
+      "PANTS ON FIRE": 23,
+      "INVALID": 0
+    }
+  },
+  "api_usage": {
+    "requests": 1273,
+    "input_tokens": 856472,
+    "errors": 0
+  },
+  "parsed_by": {
+    "verdict": 0,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 1273,
+    "none": 0
+  },
+  "binary": {
+    "accuracy": 0.6929,
+    "macro_f1": 0.6919,
+    "per_class": {
+      "true": {
+        "precision": 0.8494,
+        "recall": 0.56,
+        "f1": 0.675,
+        "support": 725
+      },
+      "false": {
+        "precision": 0.5987,
+        "recall": 0.8686,
+        "f1": 0.7089,
+        "support": 548
+      }
+    }
+  },
+  "model": "lev",
+  "model_config": {
+    "backend": "lev",
+    "checkpoint": "interfaze-ai/lev"
+  },
+  "dataset": "liar",
+  "split": "test",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-19T14:11:10"
+}

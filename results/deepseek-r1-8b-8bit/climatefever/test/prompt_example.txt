@@ -1,0 +1,27 @@
+<<system>>
+You are an expert fact-checker. You assess the veracity of claims using only the evidence you are given, following the labeling guidelines exactly.
+
+<<user>>
+Task: Verify a real-world claim about climate change against the evidence sentences from Wikipedia. First judge each evidence sentence on its own (does it support the claim, refute it, or not give enough information to validate it?), then combine these judgments into the claim label below.
+
+Claim: Global warming is driving polar bears toward extinction
+
+Evidence (Wikipedia sentences, [article title] sentence):
+1. [Extinction risk from global warming] "Recent Research Shows Human Activity Driving Earth Towards Global Extinction Event".
+2. [Global warming] Environmental impacts include the extinction or relocation of many species as their ecosystems change, most immediately the environments of coral reefs, mountains, and the Arctic.
+3. [Global warming] Rising temperatures push bees to their physiological limits, and could cause the extinction of bee populations.
+4. [Habitat destruction] Rising global temperatures, caused by the greenhouse effect, contribute to habitat destruction, endangering various species, such as the polar bear.
+5. [Polar bear] "Bear hunting caught in global warming debate".
+
+Verdict labels:
+- SUPPORTS: At least one evidence sentence supports the claim and all the others do not give enough information (none refutes it).
+- REFUTES: At least one evidence sentence refutes the claim and all the others do not give enough information (none supports it).
+- NOT_ENOUGH_INFO: None of the evidence sentences supports or refutes the claim: all of them do not give enough information to validate it.
+- DISPUTED: There is both supporting and refuting evidence for the claim among the evidence sentences.
+
+Labeling guidelines:
+- Evidence that covers only some facets of the claim does not give enough information to validate it.
+
+Respond in exactly this format:
+Justification: <a brief explanation grounded in the evidence>
+Verdict: <one of: SUPPORTS | REFUTES | NOT_ENOUGH_INFO | DISPUTED>

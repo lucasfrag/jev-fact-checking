@@ -1,0 +1,88 @@
+{
+  "n": 1535,
+  "accuracy": 0.5792,
+  "macro_f1": 0.538,
+  "micro_f1": 0.5792,
+  "invalid": 0,
+  "per_class": {
+    "SUPPORTS": {
+      "precision": 0.7575,
+      "recall": 0.578,
+      "f1": 0.6557,
+      "support": 654
+    },
+    "REFUTES": {
+      "precision": 0.6095,
+      "recall": 0.5059,
+      "f1": 0.5529,
+      "support": 253
+    },
+    "NOT_ENOUGH_INFO": {
+      "precision": 0.5215,
+      "recall": 0.6667,
+      "f1": 0.5852,
+      "support": 474
+    },
+    "DISPUTED": {
+      "precision": 0.3045,
+      "recall": 0.4351,
+      "f1": 0.3583,
+      "support": 154
+    }
+  },
+  "confusion": {
+    "SUPPORTS": {
+      "SUPPORTS": 378,
+      "REFUTES": 23,
+      "NOT_ENOUGH_INFO": 183,
+      "DISPUTED": 70,
+      "INVALID": 0
+    },
+    "REFUTES": {
+      "SUPPORTS": 9,
+      "REFUTES": 128,
+      "NOT_ENOUGH_INFO": 73,
+      "DISPUTED": 43,
+      "INVALID": 0
+    },
+    "NOT_ENOUGH_INFO": {
+      "SUPPORTS": 78,
+      "REFUTES": 40,
+      "NOT_ENOUGH_INFO": 316,
+      "DISPUTED": 40,
+      "INVALID": 0
+    },
+    "DISPUTED": {
+      "SUPPORTS": 34,
+      "REFUTES": 19,
+      "NOT_ENOUGH_INFO": 34,
+      "DISPUTED": 67,
+      "INVALID": 0
+    }
+  },
+  "api_usage": {
+    "requests": 1535,
+    "input_tokens": 1285501,
+    "errors": 0
+  },
+  "parsed_by": {
+    "verdict": 0,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 1535,
+    "none": 0
+  },
+  "model": "lev",
+  "model_config": {
+    "backend": "lev",
+    "checkpoint": "interfaze-ai/lev"
+  },
+  "dataset": "climatefever",
+  "split": "test",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-19T14:17:32"
+}

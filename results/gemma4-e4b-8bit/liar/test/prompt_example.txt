@@ -1,0 +1,25 @@
+<<system>>
+You are an expert fact-checker. You assess the veracity of claims using only the evidence you are given, following the labeling guidelines exactly.
+
+<<user>>
+Task: Rate the truthfulness of a statement made by a public figure, using PolitiFact's Truth-O-Meter, based on the evidence from the fact-checking report. The burden of proof is on the speaker.
+
+Claim: Building a wall on the U.S.-Mexico border will take literally years.
+Speaker: rick perry (Governor)
+Party: republican
+Context: Radio interview
+
+Evidence (excerpts from the PolitiFact report):
+Meantime, engineering experts agree the wall would most likely take years to complete. Keep in mind, too, it took more than six years to build roughly 700 miles of fence and barriers along the roughly 2,000-mile U. S.-Mexico border.
+
+Verdict labels:
+- TRUE: The statement is accurate and there's nothing significant missing.
+- MOSTLY TRUE: The statement is accurate but needs clarification or additional information.
+- HALF TRUE: The statement is partially accurate but leaves out important details or takes things out of context.
+- MOSTLY FALSE: The statement contains an element of truth but ignores critical facts that would give a different impression.
+- FALSE: The statement is not accurate.
+- PANTS ON FIRE: The statement is not accurate and makes a ridiculous claim.
+
+Respond in exactly this format:
+Justification: <a brief explanation grounded in the evidence>
+Verdict: <one of: TRUE | MOSTLY TRUE | HALF TRUE | MOSTLY FALSE | FALSE | PANTS ON FIRE>

@@ -1,0 +1,146 @@
+{
+  "n": 1273,
+  "accuracy": 0.1752,
+  "macro_f1": 0.1523,
+  "micro_f1": 0.1752,
+  "invalid": 0,
+  "per_class": {
+    "TRUE": {
+      "precision": 0.2013,
+      "recall": 0.3048,
+      "f1": 0.2424,
+      "support": 210
+    },
+    "MOSTLY TRUE": {
+      "precision": 0.3,
+      "recall": 0.012,
+      "f1": 0.0232,
+      "support": 249
+    },
+    "HALF TRUE": {
+      "precision": 0.2879,
+      "recall": 0.0714,
+      "f1": 0.1145,
+      "support": 266
+    },
+    "MOSTLY FALSE": {
+      "precision": 0.1498,
+      "recall": 0.3915,
+      "f1": 0.2167,
+      "support": 212
+    },
+    "FALSE": {
+      "precision": 0.1794,
+      "recall": 0.1613,
+      "f1": 0.1699,
+      "support": 248
+    },
+    "PANTS ON FIRE": {
+      "precision": 0.1373,
+      "recall": 0.1591,
+      "f1": 0.1474,
+      "support": 88
+    }
+  },
+  "confusion": {
+    "TRUE": {
+      "TRUE": 64,
+      "MOSTLY TRUE": 1,
+      "HALF TRUE": 7,
+      "MOSTLY FALSE": 94,
+      "FALSE": 32,
+      "PANTS ON FIRE": 12,
+      "INVALID": 0
+    },
+    "MOSTLY TRUE": {
+      "TRUE": 64,
+      "MOSTLY TRUE": 3,
+      "HALF TRUE": 20,
+      "MOSTLY FALSE": 100,
+      "FALSE": 49,
+      "PANTS ON FIRE": 13,
+      "INVALID": 0
+    },
+    "HALF TRUE": {
+      "TRUE": 55,
+      "MOSTLY TRUE": 3,
+      "HALF TRUE": 19,
+      "MOSTLY FALSE": 116,
+      "FALSE": 55,
+      "PANTS ON FIRE": 18,
+      "INVALID": 0
+    },
+    "MOSTLY FALSE": {
+      "TRUE": 62,
+      "MOSTLY TRUE": 2,
+      "HALF TRUE": 9,
+      "MOSTLY FALSE": 83,
+      "FALSE": 30,
+      "PANTS ON FIRE": 26,
+      "INVALID": 0
+    },
+    "FALSE": {
+      "TRUE": 56,
+      "MOSTLY TRUE": 0,
+      "HALF TRUE": 9,
+      "MOSTLY FALSE": 124,
+      "FALSE": 40,
+      "PANTS ON FIRE": 19,
+      "INVALID": 0
+    },
+    "PANTS ON FIRE": {
+      "TRUE": 17,
+      "MOSTLY TRUE": 1,
+      "HALF TRUE": 2,
+      "MOSTLY FALSE": 37,
+      "FALSE": 17,
+      "PANTS ON FIRE": 14,
+      "INVALID": 0
+    }
+  },
+  "api_usage": {
+    "requests": 0,
+    "input_tokens": 0,
+    "truncated": 0,
+    "state_tokens_dropped": 0
+  },
+  "parsed_by": {
+    "verdict": 0,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 1273,
+    "none": 0
+  },
+  "binary": {
+    "accuracy": 0.4918,
+    "macro_f1": 0.4842,
+    "per_class": {
+      "true": {
+        "precision": 0.599,
+        "recall": 0.3255,
+        "f1": 0.4218,
+        "support": 725
+      },
+      "false": {
+        "precision": 0.4437,
+        "recall": 0.7117,
+        "f1": 0.5466,
+        "support": 548
+      }
+    }
+  },
+  "model": "laya-multilingual",
+  "model_config": {
+    "backend": "laya",
+    "checkpoint": "multilingual",
+    "max_len": 8192
+  },
+  "dataset": "liar",
+  "split": "test",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-18T21:03:11"
+}

@@ -1,0 +1,22 @@
+{
+  "state": {
+    "claim": "In a letter to Steve Jobs, Sean Connery refused to appear in an apple commercial.",
+    "claim_date": "31-10-2020",
+    "evidence": "Q1: Where was the claim first published\nA1: It was first published on Sccopertino\nQ2: What kind of website is Scoopertino\nA2: Scoopertino is an imaginary news organization devoted to ferreting out the most relevant stories in the world of Apple, whether or not they actually occurred - says their about page"
+  },
+  "instructions": {
+    "task": "Determine the veracity of a real-world claim using the question-answer evidence collected from the web. Assume that everything reported in the evidence is accurate.",
+    "question": "What is the verdict for `claim`, based only on `evidence`?",
+    "guidelines": [
+      "Many fact-checking agencies mark claims as refuted (or similar) if supporting evidence does not exist, without giving any refuting evidence. Use Not Enough Evidence for this case.",
+      "In situations where evidence can be found that the claim is unlikely, even if the evidence is not conclusive, Refuted may be used; use your own judgment.",
+      "Use only the information in `evidence` (and the claim's own details), not outside knowledge."
+    ]
+  },
+  "criteria": {
+    "Supported": "The claim is supported by the arguments and evidence presented.",
+    "Refuted": "The claim is contradicted by the arguments and evidence presented.",
+    "Not Enough Evidence": "There is not enough evidence to support or refute the claim. The evidence either directly argues that appropriate evidence cannot be found, or leaves some aspect of the claim neither supported nor refuted.",
+    "Conflicting Evidence/Cherrypicking": "The claim is misleading due to conflicting evidence/cherry-picking, but not explicitly refuted. This includes cherry-picking, true-but-misleading claims (e.g. the claim \"Alice has never lost an election\" with evidence showing Alice has only ever run unopposed), as well as cases where conflicting or internally contradictory evidence can be found. Conflicting evidence may also be relevant if a situation has recently changed, and the claim fails to mention this."
+  }
+}

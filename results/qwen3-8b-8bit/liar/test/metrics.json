@@ -1,0 +1,145 @@
+{
+  "n": 1273,
+  "accuracy": 0.3496,
+  "macro_f1": 0.3316,
+  "micro_f1": 0.3496,
+  "invalid": 0,
+  "per_class": {
+    "TRUE": {
+      "precision": 0.8028,
+      "recall": 0.2714,
+      "f1": 0.4057,
+      "support": 210
+    },
+    "MOSTLY TRUE": {
+      "precision": 0.4647,
+      "recall": 0.3173,
+      "f1": 0.3771,
+      "support": 249
+    },
+    "HALF TRUE": {
+      "precision": 0.6154,
+      "recall": 0.0902,
+      "f1": 0.1574,
+      "support": 266
+    },
+    "MOSTLY FALSE": {
+      "precision": 0.2195,
+      "recall": 0.6698,
+      "f1": 0.3306,
+      "support": 212
+    },
+    "FALSE": {
+      "precision": 0.3963,
+      "recall": 0.5161,
+      "f1": 0.4483,
+      "support": 248
+    },
+    "PANTS ON FIRE": {
+      "precision": 0.6522,
+      "recall": 0.1705,
+      "f1": 0.2703,
+      "support": 88
+    }
+  },
+  "confusion": {
+    "TRUE": {
+      "TRUE": 57,
+      "MOSTLY TRUE": 68,
+      "HALF TRUE": 3,
+      "MOSTLY FALSE": 56,
+      "FALSE": 26,
+      "PANTS ON FIRE": 0,
+      "INVALID": 0
+    },
+    "MOSTLY TRUE": {
+      "TRUE": 8,
+      "MOSTLY TRUE": 79,
+      "HALF TRUE": 6,
+      "MOSTLY FALSE": 141,
+      "FALSE": 15,
+      "PANTS ON FIRE": 0,
+      "INVALID": 0
+    },
+    "HALF TRUE": {
+      "TRUE": 1,
+      "MOSTLY TRUE": 13,
+      "HALF TRUE": 24,
+      "MOSTLY FALSE": 190,
+      "FALSE": 38,
+      "PANTS ON FIRE": 0,
+      "INVALID": 0
+    },
+    "MOSTLY FALSE": {
+      "TRUE": 4,
+      "MOSTLY TRUE": 4,
+      "HALF TRUE": 4,
+      "MOSTLY FALSE": 142,
+      "FALSE": 55,
+      "PANTS ON FIRE": 3,
+      "INVALID": 0
+    },
+    "FALSE": {
+      "TRUE": 1,
+      "MOSTLY TRUE": 4,
+      "HALF TRUE": 2,
+      "MOSTLY FALSE": 108,
+      "FALSE": 128,
+      "PANTS ON FIRE": 5,
+      "INVALID": 0
+    },
+    "PANTS ON FIRE": {
+      "TRUE": 0,
+      "MOSTLY TRUE": 2,
+      "HALF TRUE": 0,
+      "MOSTLY FALSE": 10,
+      "FALSE": 61,
+      "PANTS ON FIRE": 15,
+      "INVALID": 0
+    }
+  },
+  "parsed_by": {
+    "verdict": 1273,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 0,
+    "none": 0
+  },
+  "binary": {
+    "accuracy": 0.6174,
+    "macro_f1": 0.5997,
+    "per_class": {
+      "true": {
+        "precision": 0.925,
+        "recall": 0.3572,
+        "f1": 0.5154,
+        "support": 725
+      },
+      "false": {
+        "precision": 0.5307,
+        "recall": 0.9617,
+        "f1": 0.684,
+        "support": 548
+      }
+    }
+  },
+  "model": "qwen3-8b-8bit",
+  "model_config": {
+    "backend": "hf",
+    "dtype": "bfloat16",
+    "batch_size": 8,
+    "model": "Qwen/Qwen3-8B",
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    },
+    "quantization": "8bit"
+  },
+  "dataset": "liar",
+  "split": "test",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-18T18:31:45"
+}

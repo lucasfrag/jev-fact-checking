@@ -1,0 +1,142 @@
+{
+  "n": 1273,
+  "accuracy": 0.3456,
+  "macro_f1": 0.3156,
+  "micro_f1": 0.3456,
+  "invalid": 0,
+  "per_class": {
+    "TRUE": {
+      "precision": 0.8438,
+      "recall": 0.1286,
+      "f1": 0.2231,
+      "support": 210
+    },
+    "MOSTLY TRUE": {
+      "precision": 0.399,
+      "recall": 0.3173,
+      "f1": 0.3535,
+      "support": 249
+    },
+    "HALF TRUE": {
+      "precision": 0.3922,
+      "recall": 0.3759,
+      "f1": 0.3839,
+      "support": 266
+    },
+    "MOSTLY FALSE": {
+      "precision": 0.2573,
+      "recall": 0.7075,
+      "f1": 0.3774,
+      "support": 212
+    },
+    "FALSE": {
+      "precision": 0.4057,
+      "recall": 0.2863,
+      "f1": 0.3357,
+      "support": 248
+    },
+    "PANTS ON FIRE": {
+      "precision": 0.4333,
+      "recall": 0.1477,
+      "f1": 0.2203,
+      "support": 88
+    }
+  },
+  "confusion": {
+    "TRUE": {
+      "TRUE": 27,
+      "MOSTLY TRUE": 91,
+      "HALF TRUE": 24,
+      "MOSTLY FALSE": 50,
+      "FALSE": 17,
+      "PANTS ON FIRE": 1,
+      "INVALID": 0
+    },
+    "MOSTLY TRUE": {
+      "TRUE": 4,
+      "MOSTLY TRUE": 79,
+      "HALF TRUE": 74,
+      "MOSTLY FALSE": 84,
+      "FALSE": 6,
+      "PANTS ON FIRE": 2,
+      "INVALID": 0
+    },
+    "HALF TRUE": {
+      "TRUE": 0,
+      "MOSTLY TRUE": 18,
+      "HALF TRUE": 100,
+      "MOSTLY FALSE": 135,
+      "FALSE": 12,
+      "PANTS ON FIRE": 1,
+      "INVALID": 0
+    },
+    "MOSTLY FALSE": {
+      "TRUE": 0,
+      "MOSTLY TRUE": 5,
+      "HALF TRUE": 32,
+      "MOSTLY FALSE": 150,
+      "FALSE": 24,
+      "PANTS ON FIRE": 1,
+      "INVALID": 0
+    },
+    "FALSE": {
+      "TRUE": 0,
+      "MOSTLY TRUE": 4,
+      "HALF TRUE": 24,
+      "MOSTLY FALSE": 137,
+      "FALSE": 71,
+      "PANTS ON FIRE": 12,
+      "INVALID": 0
+    },
+    "PANTS ON FIRE": {
+      "TRUE": 1,
+      "MOSTLY TRUE": 1,
+      "HALF TRUE": 1,
+      "MOSTLY FALSE": 27,
+      "FALSE": 45,
+      "PANTS ON FIRE": 13,
+      "INVALID": 0
+    }
+  },
+  "parsed_by": {
+    "verdict": 1273,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 0,
+    "none": 0
+  },
+  "binary": {
+    "accuracy": 0.7046,
+    "macro_f1": 0.7039,
+    "per_class": {
+      "true": {
+        "precision": 0.8598,
+        "recall": 0.5752,
+        "f1": 0.6893,
+        "support": 725
+      },
+      "false": {
+        "precision": 0.6091,
+        "recall": 0.8759,
+        "f1": 0.7186,
+        "support": 548
+      }
+    }
+  },
+  "model": "llama3.1-8b-8bit",
+  "model_config": {
+    "backend": "hf",
+    "dtype": "bfloat16",
+    "batch_size": 8,
+    "model": "meta-llama/Llama-3.1-8B-Instruct",
+    "quantization": "8bit"
+  },
+  "dataset": "liar",
+  "split": "test",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-18T23:05:53"
+}

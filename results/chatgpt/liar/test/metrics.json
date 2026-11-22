@@ -1,0 +1,147 @@
+{
+  "n": 1273,
+  "accuracy": 0.4973,
+  "macro_f1": 0.4556,
+  "micro_f1": 0.4973,
+  "invalid": 0,
+  "per_class": {
+    "TRUE": {
+      "precision": 0.9231,
+      "recall": 0.4,
+      "f1": 0.5581,
+      "support": 210
+    },
+    "MOSTLY TRUE": {
+      "precision": 0.5514,
+      "recall": 0.4739,
+      "f1": 0.5097,
+      "support": 249
+    },
+    "HALF TRUE": {
+      "precision": 0.4325,
+      "recall": 0.6504,
+      "f1": 0.5195,
+      "support": 266
+    },
+    "MOSTLY FALSE": {
+      "precision": 0.4105,
+      "recall": 0.5519,
+      "f1": 0.4708,
+      "support": 212
+    },
+    "FALSE": {
+      "precision": 0.4836,
+      "recall": 0.5363,
+      "f1": 0.5086,
+      "support": 248
+    },
+    "PANTS ON FIRE": {
+      "precision": 1.0,
+      "recall": 0.0909,
+      "f1": 0.1667,
+      "support": 88
+    }
+  },
+  "confusion": {
+    "TRUE": {
+      "TRUE": 84,
+      "MOSTLY TRUE": 75,
+      "HALF TRUE": 25,
+      "MOSTLY FALSE": 7,
+      "FALSE": 19,
+      "PANTS ON FIRE": 0,
+      "INVALID": 0
+    },
+    "MOSTLY TRUE": {
+      "TRUE": 4,
+      "MOSTLY TRUE": 118,
+      "HALF TRUE": 106,
+      "MOSTLY FALSE": 13,
+      "FALSE": 8,
+      "PANTS ON FIRE": 0,
+      "INVALID": 0
+    },
+    "HALF TRUE": {
+      "TRUE": 1,
+      "MOSTLY TRUE": 16,
+      "HALF TRUE": 173,
+      "MOSTLY FALSE": 57,
+      "FALSE": 19,
+      "PANTS ON FIRE": 0,
+      "INVALID": 0
+    },
+    "MOSTLY FALSE": {
+      "TRUE": 0,
+      "MOSTLY TRUE": 2,
+      "HALF TRUE": 59,
+      "MOSTLY FALSE": 117,
+      "FALSE": 34,
+      "PANTS ON FIRE": 0,
+      "INVALID": 0
+    },
+    "FALSE": {
+      "TRUE": 2,
+      "MOSTLY TRUE": 3,
+      "HALF TRUE": 36,
+      "MOSTLY FALSE": 74,
+      "FALSE": 133,
+      "PANTS ON FIRE": 0,
+      "INVALID": 0
+    },
+    "PANTS ON FIRE": {
+      "TRUE": 0,
+      "MOSTLY TRUE": 0,
+      "HALF TRUE": 1,
+      "MOSTLY FALSE": 17,
+      "FALSE": 62,
+      "PANTS ON FIRE": 8,
+      "INVALID": 0
+    }
+  },
+  "api_usage": {
+    "requests": 1273,
+    "prompt_tokens": 484706,
+    "completion_tokens": 73676,
+    "reasoning_tokens": 0
+  },
+  "parsed_by": {
+    "verdict": 1273,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 0,
+    "none": 0
+  },
+  "binary": {
+    "accuracy": 0.8225,
+    "macro_f1": 0.8197,
+    "per_class": {
+      "true": {
+        "precision": 0.8539,
+        "recall": 0.8303,
+        "f1": 0.842,
+        "support": 725
+      },
+      "false": {
+        "precision": 0.7835,
+        "recall": 0.812,
+        "f1": 0.7975,
+        "support": 548
+      }
+    }
+  },
+  "model": "chatgpt",
+  "model_config": {
+    "backend": "openai",
+    "model": "gpt-6-luna",
+    "reasoning_effort": "none",
+    "concurrency": 8
+  },
+  "dataset": "liar",
+  "split": "test",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-19T05:52:28"
+}

@@ -1,0 +1,74 @@
+{
+  "n": 9908,
+  "accuracy": 0.815,
+  "macro_f1": 0.8091,
+  "micro_f1": 0.815,
+  "invalid": 0,
+  "per_class": {
+    "SUPPORTS": {
+      "precision": 0.8228,
+      "recall": 0.9398,
+      "f1": 0.8774,
+      "support": 3305
+    },
+    "REFUTES": {
+      "precision": 0.7839,
+      "recall": 0.8801,
+      "f1": 0.8292,
+      "support": 3294
+    },
+    "NOT ENOUGH INFO": {
+      "precision": 0.8501,
+      "recall": 0.6256,
+      "f1": 0.7208,
+      "support": 3309
+    }
+  },
+  "confusion": {
+    "SUPPORTS": {
+      "SUPPORTS": 3106,
+      "REFUTES": 97,
+      "NOT ENOUGH INFO": 102,
+      "INVALID": 0
+    },
+    "REFUTES": {
+      "SUPPORTS": 132,
+      "REFUTES": 2899,
+      "NOT ENOUGH INFO": 263,
+      "INVALID": 0
+    },
+    "NOT ENOUGH INFO": {
+      "SUPPORTS": 537,
+      "REFUTES": 702,
+      "NOT ENOUGH INFO": 2070,
+      "INVALID": 0
+    }
+  },
+  "api_usage": {
+    "requests": 9908,
+    "prompt_tokens": 4826692,
+    "completion_tokens": 597140,
+    "reasoning_tokens": 0
+  },
+  "parsed_by": {
+    "verdict": 9908,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 0,
+    "none": 0
+  },
+  "model": "gpt-4o-mini",
+  "model_config": {
+    "backend": "openai",
+    "model": "gpt-4o-mini",
+    "concurrency": 8
+  },
+  "dataset": "fever",
+  "split": "test",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-19T07:35:24"
+}

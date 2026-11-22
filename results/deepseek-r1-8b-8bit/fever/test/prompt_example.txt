@@ -1,0 +1,27 @@
+<<system>>
+You are an expert fact-checker. You assess the veracity of claims using only the evidence you are given, following the labeling guidelines exactly.
+
+<<user>>
+Task: Classify whether the claim is supported or refuted by the evidence sentences extracted from Wikipedia, or whether there is not enough information to make a decision.
+
+Claim: Kareena Kapoor was a commercial failure.
+
+Evidence (Wikipedia sentences, [page title] sentence):
+[Kareena Kapoor] This initial success was followed by a series of commercial failures and repetitive roles, which garnered her negative reviews.
+[Shahid Kapoor filmography] Kapoor found little success in the next two years; all five of his releases, including the thriller Fida (2004) and the drama Shikhar (2005), were commercial failures.
+
+Verdict labels:
+- SUPPORTS: The evidence directly states information that supports the claim, or information that is synonymous with information in the claim (possibly in conjunction with other evidence sentences).
+- REFUTES: The evidence directly states information that refutes the claim: information that is antonymous with the claim, that refutes it through negation or quantification, or that is about a different entity where only one is permitted (e.g. place of birth can only be one place); possibly in conjunction with other evidence sentences.
+- NOT ENOUGH INFO: The claim cannot be supported or refuted by the information given (e.g. because it is too general, or too specific).
+
+Labeling guidelines:
+- Apply common-sense reasoning to the evidence, but avoid applying your own world knowledge: base your decision on the information presented in the evidence.
+- Ask yourself: if I was given only these sentences, do I have stronger reason to believe the claim is true (SUPPORTS) or stronger reason to believe the claim is false (REFUTES)?
+- Differences in verb tense that do not affect the meaning should be ignored.
+- If a claim tags something to a time period, treat it as such ("Neil Armstrong was an astronaut in 2013" can be refuted because he was dead at the time).
+- A list of films someone was in or jobs a person held is not necessarily exclusive.
+
+Respond in exactly this format:
+Justification: <a brief explanation grounded in the evidence>
+Verdict: <one of: SUPPORTS | REFUTES | NOT ENOUGH INFO>

@@ -1,0 +1,142 @@
+{
+  "n": 1273,
+  "accuracy": 0.4281,
+  "macro_f1": 0.3761,
+  "micro_f1": 0.4341,
+  "invalid": 35,
+  "per_class": {
+    "TRUE": {
+      "precision": 0.6175,
+      "recall": 0.5381,
+      "f1": 0.5751,
+      "support": 210
+    },
+    "MOSTLY TRUE": {
+      "precision": 0.5922,
+      "recall": 0.4257,
+      "f1": 0.4953,
+      "support": 249
+    },
+    "HALF TRUE": {
+      "precision": 0.4216,
+      "recall": 0.485,
+      "f1": 0.451,
+      "support": 266
+    },
+    "MOSTLY FALSE": {
+      "precision": 0.2632,
+      "recall": 0.1651,
+      "f1": 0.2029,
+      "support": 212
+    },
+    "FALSE": {
+      "precision": 0.3664,
+      "recall": 0.6411,
+      "f1": 0.4663,
+      "support": 248
+    },
+    "PANTS ON FIRE": {
+      "precision": 1.0,
+      "recall": 0.0341,
+      "f1": 0.0659,
+      "support": 88
+    }
+  },
+  "confusion": {
+    "TRUE": {
+      "TRUE": 113,
+      "MOSTLY TRUE": 34,
+      "HALF TRUE": 13,
+      "MOSTLY FALSE": 11,
+      "FALSE": 32,
+      "PANTS ON FIRE": 0,
+      "INVALID": 7
+    },
+    "MOSTLY TRUE": {
+      "TRUE": 30,
+      "MOSTLY TRUE": 106,
+      "HALF TRUE": 59,
+      "MOSTLY FALSE": 21,
+      "FALSE": 27,
+      "PANTS ON FIRE": 0,
+      "INVALID": 6
+    },
+    "HALF TRUE": {
+      "TRUE": 17,
+      "MOSTLY TRUE": 23,
+      "HALF TRUE": 129,
+      "MOSTLY FALSE": 38,
+      "FALSE": 54,
+      "PANTS ON FIRE": 0,
+      "INVALID": 5
+    },
+    "MOSTLY FALSE": {
+      "TRUE": 7,
+      "MOSTLY TRUE": 7,
+      "HALF TRUE": 71,
+      "MOSTLY FALSE": 35,
+      "FALSE": 88,
+      "PANTS ON FIRE": 0,
+      "INVALID": 4
+    },
+    "FALSE": {
+      "TRUE": 12,
+      "MOSTLY TRUE": 9,
+      "HALF TRUE": 31,
+      "MOSTLY FALSE": 25,
+      "FALSE": 159,
+      "PANTS ON FIRE": 0,
+      "INVALID": 12
+    },
+    "PANTS ON FIRE": {
+      "TRUE": 4,
+      "MOSTLY TRUE": 0,
+      "HALF TRUE": 3,
+      "MOSTLY FALSE": 3,
+      "FALSE": 74,
+      "PANTS ON FIRE": 3,
+      "INVALID": 1
+    }
+  },
+  "parsed_by": {
+    "verdict": 1238,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 0,
+    "none": 35
+  },
+  "binary": {
+    "accuracy": 0.7156,
+    "macro_f1": 0.7223,
+    "per_class": {
+      "true": {
+        "precision": 0.7844,
+        "recall": 0.7228,
+        "f1": 0.7523,
+        "support": 725
+      },
+      "false": {
+        "precision": 0.6789,
+        "recall": 0.7062,
+        "f1": 0.6923,
+        "support": 548
+      }
+    }
+  },
+  "model": "gemma4-e4b-8bit",
+  "model_config": {
+    "backend": "hf",
+    "dtype": "bfloat16",
+    "batch_size": 8,
+    "model": "google/gemma-4-E4B-it",
+    "quantization": "8bit"
+  },
+  "dataset": "liar",
+  "split": "test",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-19T10:00:33"
+}

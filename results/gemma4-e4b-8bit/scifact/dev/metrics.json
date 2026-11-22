@@ -1,0 +1,70 @@
+{
+  "n": 300,
+  "accuracy": 0.8467,
+  "macro_f1": 0.8326,
+  "micro_f1": 0.8467,
+  "invalid": 0,
+  "per_class": {
+    "SUPPORTS": {
+      "precision": 0.8188,
+      "recall": 0.9113,
+      "f1": 0.8626,
+      "support": 124
+    },
+    "REFUTES": {
+      "precision": 0.8627,
+      "recall": 0.6875,
+      "f1": 0.7652,
+      "support": 64
+    },
+    "NOINFO": {
+      "precision": 0.8739,
+      "recall": 0.8661,
+      "f1": 0.87,
+      "support": 112
+    }
+  },
+  "confusion": {
+    "SUPPORTS": {
+      "SUPPORTS": 113,
+      "REFUTES": 6,
+      "NOINFO": 5,
+      "INVALID": 0
+    },
+    "REFUTES": {
+      "SUPPORTS": 11,
+      "REFUTES": 44,
+      "NOINFO": 9,
+      "INVALID": 0
+    },
+    "NOINFO": {
+      "SUPPORTS": 14,
+      "REFUTES": 1,
+      "NOINFO": 97,
+      "INVALID": 0
+    }
+  },
+  "parsed_by": {
+    "verdict": 300,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 0,
+    "none": 0
+  },
+  "model": "gemma4-e4b-8bit",
+  "model_config": {
+    "backend": "hf",
+    "dtype": "bfloat16",
+    "batch_size": 8,
+    "model": "google/gemma-4-E4B-it",
+    "quantization": "8bit"
+  },
+  "dataset": "scifact",
+  "split": "dev",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-19T10:00:33"
+}

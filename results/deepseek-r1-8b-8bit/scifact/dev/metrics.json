@@ -1,0 +1,72 @@
+{
+  "n": 300,
+  "accuracy": 0.51,
+  "macro_f1": 0.4178,
+  "micro_f1": 0.51,
+  "invalid": 0,
+  "per_class": {
+    "SUPPORTS": {
+      "precision": 0.4606,
+      "recall": 0.9435,
+      "f1": 0.619,
+      "support": 124
+    },
+    "REFUTES": {
+      "precision": 0.6316,
+      "recall": 0.1875,
+      "f1": 0.2892,
+      "support": 64
+    },
+    "NOINFO": {
+      "precision": 0.8889,
+      "recall": 0.2143,
+      "f1": 0.3453,
+      "support": 112
+    }
+  },
+  "confusion": {
+    "SUPPORTS": {
+      "SUPPORTS": 117,
+      "REFUTES": 5,
+      "NOINFO": 2,
+      "INVALID": 0
+    },
+    "REFUTES": {
+      "SUPPORTS": 51,
+      "REFUTES": 12,
+      "NOINFO": 1,
+      "INVALID": 0
+    },
+    "NOINFO": {
+      "SUPPORTS": 86,
+      "REFUTES": 2,
+      "NOINFO": 24,
+      "INVALID": 0
+    }
+  },
+  "parsed_by": {
+    "verdict": 300,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 0,
+    "none": 0
+  },
+  "model": "deepseek-r1-8b-8bit",
+  "model_config": {
+    "backend": "hf",
+    "dtype": "bfloat16",
+    "batch_size": 8,
+    "model": "deepseek-ai/DeepSeek-R1-Distill-Llama-8B",
+    "empty_think": true,
+    "merge_system": true,
+    "quantization": "8bit"
+  },
+  "dataset": "scifact",
+  "split": "dev",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-19T11:47:21"
+}

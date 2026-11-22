@@ -1,0 +1,90 @@
+{
+  "n": 1535,
+  "accuracy": 0.2775,
+  "macro_f1": 0.2163,
+  "micro_f1": 0.2775,
+  "invalid": 0,
+  "per_class": {
+    "SUPPORTS": {
+      "precision": 0.5406,
+      "recall": 0.2645,
+      "f1": 0.3552,
+      "support": 654
+    },
+    "REFUTES": {
+      "precision": 0.1809,
+      "recall": 0.7273,
+      "f1": 0.2898,
+      "support": 253
+    },
+    "NOT_ENOUGH_INFO": {
+      "precision": 0.382,
+      "recall": 0.1435,
+      "f1": 0.2086,
+      "support": 474
+    },
+    "DISPUTED": {
+      "precision": 0.05,
+      "recall": 0.0065,
+      "f1": 0.0115,
+      "support": 154
+    }
+  },
+  "confusion": {
+    "SUPPORTS": {
+      "SUPPORTS": 173,
+      "REFUTES": 411,
+      "NOT_ENOUGH_INFO": 69,
+      "DISPUTED": 1,
+      "INVALID": 0
+    },
+    "REFUTES": {
+      "SUPPORTS": 40,
+      "REFUTES": 184,
+      "NOT_ENOUGH_INFO": 21,
+      "DISPUTED": 8,
+      "INVALID": 0
+    },
+    "NOT_ENOUGH_INFO": {
+      "SUPPORTS": 87,
+      "REFUTES": 309,
+      "NOT_ENOUGH_INFO": 68,
+      "DISPUTED": 10,
+      "INVALID": 0
+    },
+    "DISPUTED": {
+      "SUPPORTS": 20,
+      "REFUTES": 113,
+      "NOT_ENOUGH_INFO": 20,
+      "DISPUTED": 1,
+      "INVALID": 0
+    }
+  },
+  "api_usage": {
+    "requests": 0,
+    "input_tokens": 0,
+    "truncated": 0,
+    "state_tokens_dropped": 0
+  },
+  "parsed_by": {
+    "verdict": 0,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 1535,
+    "none": 0
+  },
+  "model": "laya-multilingual",
+  "model_config": {
+    "backend": "laya",
+    "checkpoint": "multilingual",
+    "max_len": 8192
+  },
+  "dataset": "climatefever",
+  "split": "test",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-18T21:03:11"
+}

@@ -1,0 +1,90 @@
+{
+  "n": 500,
+  "accuracy": 0.78,
+  "macro_f1": 0.6623,
+  "micro_f1": 0.78,
+  "invalid": 0,
+  "per_class": {
+    "Supported": {
+      "precision": 0.9691,
+      "recall": 0.7705,
+      "f1": 0.8584,
+      "support": 122
+    },
+    "Refuted": {
+      "precision": 0.9321,
+      "recall": 0.8098,
+      "f1": 0.8667,
+      "support": 305
+    },
+    "Not Enough Evidence": {
+      "precision": 0.3168,
+      "recall": 0.9143,
+      "f1": 0.4706,
+      "support": 35
+    },
+    "Conflicting Evidence/Cherrypicking": {
+      "precision": 0.4595,
+      "recall": 0.4474,
+      "f1": 0.4533,
+      "support": 38
+    }
+  },
+  "confusion": {
+    "Supported": {
+      "Supported": 94,
+      "Refuted": 4,
+      "Not Enough Evidence": 19,
+      "Conflicting Evidence/Cherrypicking": 5,
+      "INVALID": 0
+    },
+    "Refuted": {
+      "Supported": 0,
+      "Refuted": 247,
+      "Not Enough Evidence": 44,
+      "Conflicting Evidence/Cherrypicking": 14,
+      "INVALID": 0
+    },
+    "Not Enough Evidence": {
+      "Supported": 0,
+      "Refuted": 2,
+      "Not Enough Evidence": 32,
+      "Conflicting Evidence/Cherrypicking": 1,
+      "INVALID": 0
+    },
+    "Conflicting Evidence/Cherrypicking": {
+      "Supported": 3,
+      "Refuted": 12,
+      "Not Enough Evidence": 6,
+      "Conflicting Evidence/Cherrypicking": 17,
+      "INVALID": 0
+    }
+  },
+  "api_usage": {
+    "requests": 500,
+    "prompt_tokens": 301010,
+    "completion_tokens": 40572,
+    "reasoning_tokens": 0
+  },
+  "parsed_by": {
+    "verdict": 500,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 0,
+    "none": 0
+  },
+  "model": "gpt-4o-mini",
+  "model_config": {
+    "backend": "openai",
+    "model": "gpt-4o-mini",
+    "concurrency": 8
+  },
+  "dataset": "averitec",
+  "split": "dev",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-19T06:56:26"
+}

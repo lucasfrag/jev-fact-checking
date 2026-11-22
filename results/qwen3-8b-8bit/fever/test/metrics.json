@@ -1,0 +1,73 @@
+{
+  "n": 9908,
+  "accuracy": 0.7994,
+  "macro_f1": 0.7929,
+  "micro_f1": 0.7994,
+  "invalid": 0,
+  "per_class": {
+    "SUPPORTS": {
+      "precision": 0.7667,
+      "recall": 0.9628,
+      "f1": 0.8537,
+      "support": 3305
+    },
+    "REFUTES": {
+      "precision": 0.8114,
+      "recall": 0.8242,
+      "f1": 0.8178,
+      "support": 3294
+    },
+    "NOT ENOUGH INFO": {
+      "precision": 0.8387,
+      "recall": 0.6114,
+      "f1": 0.7072,
+      "support": 3309
+    }
+  },
+  "confusion": {
+    "SUPPORTS": {
+      "SUPPORTS": 3182,
+      "REFUTES": 64,
+      "NOT ENOUGH INFO": 59,
+      "INVALID": 0
+    },
+    "REFUTES": {
+      "SUPPORTS": 249,
+      "REFUTES": 2715,
+      "NOT ENOUGH INFO": 330,
+      "INVALID": 0
+    },
+    "NOT ENOUGH INFO": {
+      "SUPPORTS": 719,
+      "REFUTES": 567,
+      "NOT ENOUGH INFO": 2023,
+      "INVALID": 0
+    }
+  },
+  "parsed_by": {
+    "verdict": 9908,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 0,
+    "none": 0
+  },
+  "model": "qwen3-8b-8bit",
+  "model_config": {
+    "backend": "hf",
+    "dtype": "bfloat16",
+    "batch_size": 8,
+    "model": "Qwen/Qwen3-8B",
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    },
+    "quantization": "8bit"
+  },
+  "dataset": "fever",
+  "split": "test",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-20T09:48:15"
+}

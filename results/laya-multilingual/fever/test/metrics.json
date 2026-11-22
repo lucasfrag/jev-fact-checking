@@ -1,0 +1,74 @@
+{
+  "n": 9908,
+  "accuracy": 0.4115,
+  "macro_f1": 0.3864,
+  "micro_f1": 0.4115,
+  "invalid": 0,
+  "per_class": {
+    "SUPPORTS": {
+      "precision": 0.4179,
+      "recall": 0.4191,
+      "f1": 0.4185,
+      "support": 3305
+    },
+    "REFUTES": {
+      "precision": 0.76,
+      "recall": 0.1673,
+      "f1": 0.2742,
+      "support": 3294
+    },
+    "NOT ENOUGH INFO": {
+      "precision": 0.3648,
+      "recall": 0.647,
+      "f1": 0.4666,
+      "support": 3309
+    }
+  },
+  "confusion": {
+    "SUPPORTS": {
+      "SUPPORTS": 1385,
+      "REFUTES": 73,
+      "NOT ENOUGH INFO": 1847,
+      "INVALID": 0
+    },
+    "REFUTES": {
+      "SUPPORTS": 862,
+      "REFUTES": 551,
+      "NOT ENOUGH INFO": 1881,
+      "INVALID": 0
+    },
+    "NOT ENOUGH INFO": {
+      "SUPPORTS": 1067,
+      "REFUTES": 101,
+      "NOT ENOUGH INFO": 2141,
+      "INVALID": 0
+    }
+  },
+  "api_usage": {
+    "requests": 8500,
+    "input_tokens": 2965146,
+    "truncated": 0,
+    "state_tokens_dropped": 0
+  },
+  "parsed_by": {
+    "verdict": 0,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 9908,
+    "none": 0
+  },
+  "model": "laya-multilingual",
+  "model_config": {
+    "backend": "laya",
+    "checkpoint": "multilingual",
+    "max_len": 8192
+  },
+  "dataset": "fever",
+  "split": "test",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-18T21:35:22"
+}

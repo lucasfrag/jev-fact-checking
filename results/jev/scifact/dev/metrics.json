@@ -1,0 +1,73 @@
+{
+  "n": 300,
+  "accuracy": 0.8367,
+  "macro_f1": 0.8336,
+  "micro_f1": 0.8367,
+  "invalid": 0,
+  "per_class": {
+    "SUPPORTS": {
+      "precision": 0.8346,
+      "recall": 0.8952,
+      "f1": 0.8638,
+      "support": 124
+    },
+    "REFUTES": {
+      "precision": 0.7564,
+      "recall": 0.9219,
+      "f1": 0.831,
+      "support": 64
+    },
+    "NOINFO": {
+      "precision": 0.9101,
+      "recall": 0.7232,
+      "f1": 0.806,
+      "support": 112
+    }
+  },
+  "confusion": {
+    "SUPPORTS": {
+      "SUPPORTS": 111,
+      "REFUTES": 6,
+      "NOINFO": 7,
+      "INVALID": 0
+    },
+    "REFUTES": {
+      "SUPPORTS": 4,
+      "REFUTES": 59,
+      "NOINFO": 1,
+      "INVALID": 0
+    },
+    "NOINFO": {
+      "SUPPORTS": 18,
+      "REFUTES": 13,
+      "NOINFO": 81,
+      "INVALID": 0
+    }
+  },
+  "api_usage": {
+    "requests": 300,
+    "input_tokens": 354125,
+    "output_tokens": 13333
+  },
+  "parsed_by": {
+    "verdict": 0,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 300,
+    "none": 0
+  },
+  "model": "jev",
+  "model_config": {
+    "backend": "jev",
+    "model": "jev-1.14.0",
+    "concurrency": 8
+  },
+  "dataset": "scifact",
+  "split": "dev",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-19T05:24:29"
+}

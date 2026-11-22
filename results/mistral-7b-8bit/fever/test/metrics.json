@@ -1,0 +1,70 @@
+{
+  "n": 9908,
+  "accuracy": 0.7099,
+  "macro_f1": 0.701,
+  "micro_f1": 0.7099,
+  "invalid": 0,
+  "per_class": {
+    "SUPPORTS": {
+      "precision": 0.6806,
+      "recall": 0.9401,
+      "f1": 0.7896,
+      "support": 3305
+    },
+    "REFUTES": {
+      "precision": 0.7513,
+      "recall": 0.6403,
+      "f1": 0.6914,
+      "support": 3294
+    },
+    "NOT ENOUGH INFO": {
+      "precision": 0.7169,
+      "recall": 0.5494,
+      "f1": 0.6221,
+      "support": 3309
+    }
+  },
+  "confusion": {
+    "SUPPORTS": {
+      "SUPPORTS": 3107,
+      "REFUTES": 86,
+      "NOT ENOUGH INFO": 112,
+      "INVALID": 0
+    },
+    "REFUTES": {
+      "SUPPORTS": 579,
+      "REFUTES": 2109,
+      "NOT ENOUGH INFO": 606,
+      "INVALID": 0
+    },
+    "NOT ENOUGH INFO": {
+      "SUPPORTS": 879,
+      "REFUTES": 612,
+      "NOT ENOUGH INFO": 1818,
+      "INVALID": 0
+    }
+  },
+  "parsed_by": {
+    "verdict": 9908,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 0,
+    "none": 0
+  },
+  "model": "mistral-7b-8bit",
+  "model_config": {
+    "backend": "hf",
+    "dtype": "bfloat16",
+    "batch_size": 8,
+    "model": "mistralai/Mistral-7B-Instruct-v0.3",
+    "quantization": "8bit"
+  },
+  "dataset": "fever",
+  "split": "test",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-21T19:57:37"
+}

@@ -1,0 +1,70 @@
+{
+  "n": 9908,
+  "accuracy": 0.7347,
+  "macro_f1": 0.7311,
+  "micro_f1": 0.738,
+  "invalid": 91,
+  "per_class": {
+    "SUPPORTS": {
+      "precision": 0.6952,
+      "recall": 0.957,
+      "f1": 0.8053,
+      "support": 3305
+    },
+    "REFUTES": {
+      "precision": 0.8459,
+      "recall": 0.6664,
+      "f1": 0.7455,
+      "support": 3294
+    },
+    "NOT ENOUGH INFO": {
+      "precision": 0.7189,
+      "recall": 0.5805,
+      "f1": 0.6424,
+      "support": 3309
+    }
+  },
+  "confusion": {
+    "SUPPORTS": {
+      "SUPPORTS": 3163,
+      "REFUTES": 57,
+      "NOT ENOUGH INFO": 66,
+      "INVALID": 19
+    },
+    "REFUTES": {
+      "SUPPORTS": 375,
+      "REFUTES": 2195,
+      "NOT ENOUGH INFO": 685,
+      "INVALID": 39
+    },
+    "NOT ENOUGH INFO": {
+      "SUPPORTS": 1012,
+      "REFUTES": 343,
+      "NOT ENOUGH INFO": 1921,
+      "INVALID": 33
+    }
+  },
+  "parsed_by": {
+    "verdict": 9147,
+    "exact": 0,
+    "fallback": 670,
+    "structured": 0,
+    "none": 91
+  },
+  "model": "llama3.1-8b-8bit",
+  "model_config": {
+    "backend": "hf",
+    "dtype": "bfloat16",
+    "batch_size": 8,
+    "model": "meta-llama/Llama-3.1-8B-Instruct",
+    "quantization": "8bit"
+  },
+  "dataset": "fever",
+  "split": "test",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-20T17:48:32"
+}

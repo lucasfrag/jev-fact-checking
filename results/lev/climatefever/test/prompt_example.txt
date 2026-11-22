@@ -1,0 +1,20 @@
+{
+  "state": {
+    "claim": "Global warming is driving polar bears toward extinction",
+    "evidence": "1. [Extinction risk from global warming] \"Recent Research Shows Human Activity Driving Earth Towards Global Extinction Event\".\n2. [Global warming] Environmental impacts include the extinction or relocation of many species as their ecosystems change, most immediately the environments of coral reefs, mountains, and the Arctic.\n3. [Global warming] Rising temperatures push bees to their physiological limits, and could cause the extinction of bee populations.\n4. [Habitat destruction] Rising global temperatures, caused by the greenhouse effect, contribute to habitat destruction, endangering various species, such as the polar bear.\n5. [Polar bear] \"Bear hunting caught in global warming debate\"."
+  },
+  "instructions": {
+    "task": "Verify a real-world claim about climate change against the evidence sentences from Wikipedia. First judge each evidence sentence on its own (does it support the claim, refute it, or not give enough information to validate it?), then combine these judgments into the claim label below.",
+    "question": "What is the verdict for `claim`, based only on `evidence`?",
+    "guidelines": [
+      "Evidence that covers only some facets of the claim does not give enough information to validate it.",
+      "Use only the information in `evidence` (and the claim's own details), not outside knowledge."
+    ]
+  },
+  "criteria": {
+    "SUPPORTS": "At least one evidence sentence supports the claim and all the others do not give enough information (none refutes it).",
+    "REFUTES": "At least one evidence sentence refutes the claim and all the others do not give enough information (none supports it).",
+    "NOT_ENOUGH_INFO": "None of the evidence sentences supports or refutes the claim: all of them do not give enough information to validate it.",
+    "DISPUTED": "There is both supporting and refuting evidence for the claim among the evidence sentences."
+  }
+}

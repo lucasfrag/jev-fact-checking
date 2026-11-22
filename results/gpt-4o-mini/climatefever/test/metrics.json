@@ -1,0 +1,90 @@
+{
+  "n": 1535,
+  "accuracy": 0.5622,
+  "macro_f1": 0.5288,
+  "micro_f1": 0.5622,
+  "invalid": 0,
+  "per_class": {
+    "SUPPORTS": {
+      "precision": 0.8237,
+      "recall": 0.4358,
+      "f1": 0.57,
+      "support": 654
+    },
+    "REFUTES": {
+      "precision": 0.6056,
+      "recall": 0.6008,
+      "f1": 0.6032,
+      "support": 253
+    },
+    "NOT_ENOUGH_INFO": {
+      "precision": 0.4926,
+      "recall": 0.7743,
+      "f1": 0.6021,
+      "support": 474
+    },
+    "DISPUTED": {
+      "precision": 0.3057,
+      "recall": 0.3831,
+      "f1": 0.3401,
+      "support": 154
+    }
+  },
+  "confusion": {
+    "SUPPORTS": {
+      "SUPPORTS": 285,
+      "REFUTES": 30,
+      "NOT_ENOUGH_INFO": 260,
+      "DISPUTED": 79,
+      "INVALID": 0
+    },
+    "REFUTES": {
+      "SUPPORTS": 4,
+      "REFUTES": 152,
+      "NOT_ENOUGH_INFO": 76,
+      "DISPUTED": 21,
+      "INVALID": 0
+    },
+    "NOT_ENOUGH_INFO": {
+      "SUPPORTS": 30,
+      "REFUTES": 43,
+      "NOT_ENOUGH_INFO": 367,
+      "DISPUTED": 34,
+      "INVALID": 0
+    },
+    "DISPUTED": {
+      "SUPPORTS": 27,
+      "REFUTES": 26,
+      "NOT_ENOUGH_INFO": 42,
+      "DISPUTED": 59,
+      "INVALID": 0
+    }
+  },
+  "api_usage": {
+    "requests": 1535,
+    "prompt_tokens": 795743,
+    "completion_tokens": 153438,
+    "reasoning_tokens": 0
+  },
+  "parsed_by": {
+    "verdict": 1535,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 0,
+    "none": 0
+  },
+  "model": "gpt-4o-mini",
+  "model_config": {
+    "backend": "openai",
+    "model": "gpt-4o-mini",
+    "concurrency": 8
+  },
+  "dataset": "climatefever",
+  "split": "test",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-19T07:08:08"
+}

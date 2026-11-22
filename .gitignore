@@ -1,8 +1,9 @@
 __pycache__/
 *.pyc
 
-# resultados dos experimentos
-results/
+# resultados dos experimentos: versionados (execuções completas); testes com --limit (_n<N>) e o mock ficam de fora
+results/*/*/*_n*/
+results/mock*/
 
 # dados: gerados por `python download_data.py` (não redistribuímos os datasets)
 benchmarks/*/data/

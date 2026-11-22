@@ -1,0 +1,89 @@
+{
+  "n": 500,
+  "accuracy": 0.806,
+  "macro_f1": 0.6325,
+  "micro_f1": 0.806,
+  "invalid": 0,
+  "per_class": {
+    "Supported": {
+      "precision": 0.9057,
+      "recall": 0.7869,
+      "f1": 0.8421,
+      "support": 122
+    },
+    "Refuted": {
+      "precision": 0.8774,
+      "recall": 0.8918,
+      "f1": 0.8846,
+      "support": 305
+    },
+    "Not Enough Evidence": {
+      "precision": 0.3889,
+      "recall": 0.8,
+      "f1": 0.5234,
+      "support": 35
+    },
+    "Conflicting Evidence/Cherrypicking": {
+      "precision": 0.5833,
+      "recall": 0.1842,
+      "f1": 0.28,
+      "support": 38
+    }
+  },
+  "confusion": {
+    "Supported": {
+      "Supported": 96,
+      "Refuted": 8,
+      "Not Enough Evidence": 15,
+      "Conflicting Evidence/Cherrypicking": 3,
+      "INVALID": 0
+    },
+    "Refuted": {
+      "Supported": 4,
+      "Refuted": 272,
+      "Not Enough Evidence": 27,
+      "Conflicting Evidence/Cherrypicking": 2,
+      "INVALID": 0
+    },
+    "Not Enough Evidence": {
+      "Supported": 0,
+      "Refuted": 7,
+      "Not Enough Evidence": 28,
+      "Conflicting Evidence/Cherrypicking": 0,
+      "INVALID": 0
+    },
+    "Conflicting Evidence/Cherrypicking": {
+      "Supported": 6,
+      "Refuted": 23,
+      "Not Enough Evidence": 2,
+      "Conflicting Evidence/Cherrypicking": 7,
+      "INVALID": 0
+    }
+  },
+  "api_usage": {
+    "requests": 500,
+    "input_tokens": 463339,
+    "output_tokens": 29562
+  },
+  "parsed_by": {
+    "verdict": 0,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 500,
+    "none": 0
+  },
+  "model": "jev",
+  "model_config": {
+    "backend": "jev",
+    "model": "jev-1.14.0",
+    "concurrency": 8
+  },
+  "dataset": "averitec",
+  "split": "dev",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-19T05:24:18"
+}

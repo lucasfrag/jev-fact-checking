@@ -1,0 +1,27 @@
+<<system>>
+You are an expert fact-checker. You assess the veracity of claims using only the evidence you are given, following the labeling guidelines exactly.
+
+<<user>>
+Task: Verify a scientific claim against the abstract(s) of the scientific article(s) cited for it. Decide whether the abstracts support the claim, refute (contradict) it, or provide no relevant evidence.
+
+Claim: 0-dimensional biomaterials show inductive properties.
+
+Evidence (cited abstracts):
+[Abstract 1] Title: New opportunities: the use of nanotechnologies to manipulate and track stem cells.
+Nanotechnologies are emerging platforms that could be useful in measuring, understanding, and manipulating stem cells. Examples include magnetic nanoparticles and quantum dots for stem cell labeling and in vivo tracking; nanoparticles, carbon nanotubes, and polyplexes for the intracellular delivery of genes/oligonucleotides and protein/peptides; and engineered nanometer-scale scaffolds for stem cell differentiation and transplantation. This review examines the use of nanotechnologies for stem cell tracking, differentiation, and transplantation. We further discuss their utility and the potential concerns regarding their cytotoxicity.
+
+Verdict labels:
+- SUPPORTS: You have more reason to believe the claim is true after reading the abstract(s): some set of sentences, taken together in the context of the abstract, provides reasonable support that the claim is true.
+- REFUTES: You have more reason to believe the claim is false after reading the abstract(s): some set of sentences, taken together in the context of the abstract, contradicts the claim.
+- NOINFO: The abstract(s) do not provide any relevant evidence to support or contradict the claim.
+
+Labeling guidelines:
+- If the evidence supports a special case of the claim (or the exact claim), this counts as support ("smoking causes lung cancer in men" supports "smoking causes cancer").
+- If the evidence only supports a generalization of the claim or leaves conditions stated in the claim unsatisfied, ask: if the minimally re-written claim were true, would that make me more confident in the original claim? If not, choose NOINFO.
+- Withhold scientific skepticism: whether the methodology seems flawed should not affect your conclusion. Take the authors' words at face value.
+- Evidence may report new findings from the study or findings from previous work; both count.
+- Watch out for double and triple negatives (e.g. "We failed to conclude that aspirin cures headaches"). Acronyms and synonyms (e.g. HIV for human immunodeficiency virus) count as matches.
+
+Respond in exactly this format:
+Justification: <a brief explanation grounded in the evidence>
+Verdict: <one of: SUPPORTS | REFUTES | NOINFO>

@@ -1,0 +1,70 @@
+{
+  "n": 9908,
+  "accuracy": 0.8047,
+  "macro_f1": 0.8018,
+  "micro_f1": 0.8047,
+  "invalid": 0,
+  "per_class": {
+    "SUPPORTS": {
+      "precision": 0.7955,
+      "recall": 0.9477,
+      "f1": 0.865,
+      "support": 3305
+    },
+    "REFUTES": {
+      "precision": 0.8522,
+      "recall": 0.7599,
+      "f1": 0.8034,
+      "support": 3294
+    },
+    "NOT ENOUGH INFO": {
+      "precision": 0.7706,
+      "recall": 0.7066,
+      "f1": 0.7372,
+      "support": 3309
+    }
+  },
+  "confusion": {
+    "SUPPORTS": {
+      "SUPPORTS": 3132,
+      "REFUTES": 60,
+      "NOT ENOUGH INFO": 113,
+      "INVALID": 0
+    },
+    "REFUTES": {
+      "SUPPORTS": 208,
+      "REFUTES": 2503,
+      "NOT ENOUGH INFO": 583,
+      "INVALID": 0
+    },
+    "NOT ENOUGH INFO": {
+      "SUPPORTS": 597,
+      "REFUTES": 374,
+      "NOT ENOUGH INFO": 2338,
+      "INVALID": 0
+    }
+  },
+  "parsed_by": {
+    "verdict": 9908,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 0,
+    "none": 0
+  },
+  "model": "gemma4-e4b-8bit",
+  "model_config": {
+    "backend": "hf",
+    "dtype": "bfloat16",
+    "batch_size": 8,
+    "model": "google/gemma-4-E4B-it",
+    "quantization": "8bit"
+  },
+  "dataset": "fever",
+  "split": "test",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-20T23:01:09"
+}

@@ -1,0 +1,70 @@
+{
+  "n": 300,
+  "accuracy": 0.6367,
+  "macro_f1": 0.5912,
+  "micro_f1": 0.6367,
+  "invalid": 0,
+  "per_class": {
+    "SUPPORTS": {
+      "precision": 0.567,
+      "recall": 0.8871,
+      "f1": 0.6918,
+      "support": 124
+    },
+    "REFUTES": {
+      "precision": 0.6364,
+      "recall": 0.3281,
+      "f1": 0.433,
+      "support": 64
+    },
+    "NOINFO": {
+      "precision": 0.8219,
+      "recall": 0.5357,
+      "f1": 0.6486,
+      "support": 112
+    }
+  },
+  "confusion": {
+    "SUPPORTS": {
+      "SUPPORTS": 110,
+      "REFUTES": 9,
+      "NOINFO": 5,
+      "INVALID": 0
+    },
+    "REFUTES": {
+      "SUPPORTS": 35,
+      "REFUTES": 21,
+      "NOINFO": 8,
+      "INVALID": 0
+    },
+    "NOINFO": {
+      "SUPPORTS": 49,
+      "REFUTES": 3,
+      "NOINFO": 60,
+      "INVALID": 0
+    }
+  },
+  "parsed_by": {
+    "verdict": 300,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 0,
+    "none": 0
+  },
+  "model": "mistral-7b-8bit",
+  "model_config": {
+    "backend": "hf",
+    "dtype": "bfloat16",
+    "batch_size": 8,
+    "model": "mistralai/Mistral-7B-Instruct-v0.3",
+    "quantization": "8bit"
+  },
+  "dataset": "scifact",
+  "split": "dev",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-21T04:43:01"
+}

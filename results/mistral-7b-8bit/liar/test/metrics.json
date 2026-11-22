@@ -1,0 +1,142 @@
+{
+  "n": 1273,
+  "accuracy": 0.4187,
+  "macro_f1": 0.3702,
+  "micro_f1": 0.4187,
+  "invalid": 0,
+  "per_class": {
+    "TRUE": {
+      "precision": 0.7188,
+      "recall": 0.4381,
+      "f1": 0.5444,
+      "support": 210
+    },
+    "MOSTLY TRUE": {
+      "precision": 0.4698,
+      "recall": 0.5622,
+      "f1": 0.5119,
+      "support": 249
+    },
+    "HALF TRUE": {
+      "precision": 0.3696,
+      "recall": 0.3195,
+      "f1": 0.3427,
+      "support": 266
+    },
+    "MOSTLY FALSE": {
+      "precision": 0.3117,
+      "recall": 0.5425,
+      "f1": 0.3959,
+      "support": 212
+    },
+    "FALSE": {
+      "precision": 0.4049,
+      "recall": 0.4032,
+      "f1": 0.404,
+      "support": 248
+    },
+    "PANTS ON FIRE": {
+      "precision": 1.0,
+      "recall": 0.0114,
+      "f1": 0.0225,
+      "support": 88
+    }
+  },
+  "confusion": {
+    "TRUE": {
+      "TRUE": 92,
+      "MOSTLY TRUE": 82,
+      "HALF TRUE": 17,
+      "MOSTLY FALSE": 15,
+      "FALSE": 4,
+      "PANTS ON FIRE": 0,
+      "INVALID": 0
+    },
+    "MOSTLY TRUE": {
+      "TRUE": 21,
+      "MOSTLY TRUE": 140,
+      "HALF TRUE": 37,
+      "MOSTLY FALSE": 42,
+      "FALSE": 9,
+      "PANTS ON FIRE": 0,
+      "INVALID": 0
+    },
+    "HALF TRUE": {
+      "TRUE": 8,
+      "MOSTLY TRUE": 55,
+      "HALF TRUE": 85,
+      "MOSTLY FALSE": 92,
+      "FALSE": 26,
+      "PANTS ON FIRE": 0,
+      "INVALID": 0
+    },
+    "MOSTLY FALSE": {
+      "TRUE": 2,
+      "MOSTLY TRUE": 14,
+      "HALF TRUE": 40,
+      "MOSTLY FALSE": 115,
+      "FALSE": 41,
+      "PANTS ON FIRE": 0,
+      "INVALID": 0
+    },
+    "FALSE": {
+      "TRUE": 5,
+      "MOSTLY TRUE": 6,
+      "HALF TRUE": 45,
+      "MOSTLY FALSE": 92,
+      "FALSE": 100,
+      "PANTS ON FIRE": 0,
+      "INVALID": 0
+    },
+    "PANTS ON FIRE": {
+      "TRUE": 0,
+      "MOSTLY TRUE": 1,
+      "HALF TRUE": 6,
+      "MOSTLY FALSE": 13,
+      "FALSE": 67,
+      "PANTS ON FIRE": 1,
+      "INVALID": 0
+    }
+  },
+  "parsed_by": {
+    "verdict": 1272,
+    "exact": 0,
+    "fallback": 1,
+    "structured": 0,
+    "none": 0
+  },
+  "binary": {
+    "accuracy": 0.7588,
+    "macro_f1": 0.7571,
+    "per_class": {
+      "true": {
+        "precision": 0.8186,
+        "recall": 0.7407,
+        "f1": 0.7777,
+        "support": 725
+      },
+      "false": {
+        "precision": 0.6953,
+        "recall": 0.7828,
+        "f1": 0.7365,
+        "support": 548
+      }
+    }
+  },
+  "model": "mistral-7b-8bit",
+  "model_config": {
+    "backend": "hf",
+    "dtype": "bfloat16",
+    "batch_size": 8,
+    "model": "mistralai/Mistral-7B-Instruct-v0.3",
+    "quantization": "8bit"
+  },
+  "dataset": "liar",
+  "split": "test",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-21T04:57:33"
+}

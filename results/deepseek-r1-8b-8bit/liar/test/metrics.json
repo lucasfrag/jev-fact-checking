@@ -1,0 +1,144 @@
+{
+  "n": 1273,
+  "accuracy": 0.3441,
+  "macro_f1": 0.3275,
+  "micro_f1": 0.3441,
+  "invalid": 0,
+  "per_class": {
+    "TRUE": {
+      "precision": 0.6589,
+      "recall": 0.4048,
+      "f1": 0.5015,
+      "support": 210
+    },
+    "MOSTLY TRUE": {
+      "precision": 0.478,
+      "recall": 0.3936,
+      "f1": 0.4317,
+      "support": 249
+    },
+    "HALF TRUE": {
+      "precision": 0.36,
+      "recall": 0.1015,
+      "f1": 0.1584,
+      "support": 266
+    },
+    "MOSTLY FALSE": {
+      "precision": 0.2217,
+      "recall": 0.7028,
+      "f1": 0.3371,
+      "support": 212
+    },
+    "FALSE": {
+      "precision": 0.4231,
+      "recall": 0.2661,
+      "f1": 0.3267,
+      "support": 248
+    },
+    "PANTS ON FIRE": {
+      "precision": 0.3611,
+      "recall": 0.1477,
+      "f1": 0.2097,
+      "support": 88
+    }
+  },
+  "confusion": {
+    "TRUE": {
+      "TRUE": 85,
+      "MOSTLY TRUE": 58,
+      "HALF TRUE": 9,
+      "MOSTLY FALSE": 43,
+      "FALSE": 11,
+      "PANTS ON FIRE": 4,
+      "INVALID": 0
+    },
+    "MOSTLY TRUE": {
+      "TRUE": 22,
+      "MOSTLY TRUE": 98,
+      "HALF TRUE": 10,
+      "MOSTLY FALSE": 106,
+      "FALSE": 10,
+      "PANTS ON FIRE": 3,
+      "INVALID": 0
+    },
+    "HALF TRUE": {
+      "TRUE": 8,
+      "MOSTLY TRUE": 28,
+      "HALF TRUE": 27,
+      "MOSTLY FALSE": 186,
+      "FALSE": 15,
+      "PANTS ON FIRE": 2,
+      "INVALID": 0
+    },
+    "MOSTLY FALSE": {
+      "TRUE": 7,
+      "MOSTLY TRUE": 10,
+      "HALF TRUE": 15,
+      "MOSTLY FALSE": 149,
+      "FALSE": 24,
+      "PANTS ON FIRE": 7,
+      "INVALID": 0
+    },
+    "FALSE": {
+      "TRUE": 5,
+      "MOSTLY TRUE": 10,
+      "HALF TRUE": 13,
+      "MOSTLY FALSE": 147,
+      "FALSE": 66,
+      "PANTS ON FIRE": 7,
+      "INVALID": 0
+    },
+    "PANTS ON FIRE": {
+      "TRUE": 2,
+      "MOSTLY TRUE": 1,
+      "HALF TRUE": 1,
+      "MOSTLY FALSE": 41,
+      "FALSE": 30,
+      "PANTS ON FIRE": 13,
+      "INVALID": 0
+    }
+  },
+  "parsed_by": {
+    "verdict": 1273,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 0,
+    "none": 0
+  },
+  "binary": {
+    "accuracy": 0.6512,
+    "macro_f1": 0.647,
+    "per_class": {
+      "true": {
+        "precision": 0.8435,
+        "recall": 0.4759,
+        "f1": 0.6085,
+        "support": 725
+      },
+      "false": {
+        "precision": 0.5602,
+        "recall": 0.8832,
+        "f1": 0.6856,
+        "support": 548
+      }
+    }
+  },
+  "model": "deepseek-r1-8b-8bit",
+  "model_config": {
+    "backend": "hf",
+    "dtype": "bfloat16",
+    "batch_size": 8,
+    "model": "deepseek-ai/DeepSeek-R1-Distill-Llama-8B",
+    "empty_think": true,
+    "merge_system": true,
+    "quantization": "8bit"
+  },
+  "dataset": "liar",
+  "split": "test",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-19T12:34:03"
+}

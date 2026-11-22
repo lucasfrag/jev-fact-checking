@@ -1,0 +1,72 @@
+{
+  "n": 9908,
+  "accuracy": 0.631,
+  "macro_f1": 0.6142,
+  "micro_f1": 0.631,
+  "invalid": 0,
+  "per_class": {
+    "SUPPORTS": {
+      "precision": 0.5212,
+      "recall": 0.9806,
+      "f1": 0.6807,
+      "support": 3305
+    },
+    "REFUTES": {
+      "precision": 0.8523,
+      "recall": 0.5446,
+      "f1": 0.6646,
+      "support": 3294
+    },
+    "NOT ENOUGH INFO": {
+      "precision": 0.7678,
+      "recall": 0.3678,
+      "f1": 0.4973,
+      "support": 3309
+    }
+  },
+  "confusion": {
+    "SUPPORTS": {
+      "SUPPORTS": 3241,
+      "REFUTES": 47,
+      "NOT ENOUGH INFO": 17,
+      "INVALID": 0
+    },
+    "REFUTES": {
+      "SUPPORTS": 1149,
+      "REFUTES": 1794,
+      "NOT ENOUGH INFO": 351,
+      "INVALID": 0
+    },
+    "NOT ENOUGH INFO": {
+      "SUPPORTS": 1828,
+      "REFUTES": 264,
+      "NOT ENOUGH INFO": 1217,
+      "INVALID": 0
+    }
+  },
+  "parsed_by": {
+    "verdict": 9908,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 0,
+    "none": 0
+  },
+  "model": "deepseek-r1-8b-8bit",
+  "model_config": {
+    "backend": "hf",
+    "dtype": "bfloat16",
+    "batch_size": 8,
+    "model": "deepseek-ai/DeepSeek-R1-Distill-Llama-8B",
+    "empty_think": true,
+    "merge_system": true,
+    "quantization": "8bit"
+  },
+  "dataset": "fever",
+  "split": "test",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-21T15:16:20"
+}

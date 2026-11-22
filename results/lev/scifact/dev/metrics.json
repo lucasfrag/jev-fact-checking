@@ -1,0 +1,72 @@
+{
+  "n": 300,
+  "accuracy": 0.8333,
+  "macro_f1": 0.8307,
+  "micro_f1": 0.8333,
+  "invalid": 0,
+  "per_class": {
+    "SUPPORTS": {
+      "precision": 0.7862,
+      "recall": 0.9194,
+      "f1": 0.8476,
+      "support": 124
+    },
+    "REFUTES": {
+      "precision": 0.806,
+      "recall": 0.8438,
+      "f1": 0.8244,
+      "support": 64
+    },
+    "NOINFO": {
+      "precision": 0.9318,
+      "recall": 0.7321,
+      "f1": 0.82,
+      "support": 112
+    }
+  },
+  "confusion": {
+    "SUPPORTS": {
+      "SUPPORTS": 114,
+      "REFUTES": 6,
+      "NOINFO": 4,
+      "INVALID": 0
+    },
+    "REFUTES": {
+      "SUPPORTS": 8,
+      "REFUTES": 54,
+      "NOINFO": 2,
+      "INVALID": 0
+    },
+    "NOINFO": {
+      "SUPPORTS": 23,
+      "REFUTES": 7,
+      "NOINFO": 82,
+      "INVALID": 0
+    }
+  },
+  "api_usage": {
+    "requests": 300,
+    "input_tokens": 394412,
+    "errors": 0
+  },
+  "parsed_by": {
+    "verdict": 0,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 300,
+    "none": 0
+  },
+  "model": "lev",
+  "model_config": {
+    "backend": "lev",
+    "checkpoint": "interfaze-ai/lev"
+  },
+  "dataset": "scifact",
+  "split": "dev",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-19T14:07:08"
+}

@@ -1,0 +1,72 @@
+{
+  "n": 9908,
+  "accuracy": 0.8127,
+  "macro_f1": 0.8087,
+  "micro_f1": 0.8127,
+  "invalid": 0,
+  "per_class": {
+    "SUPPORTS": {
+      "precision": 0.8049,
+      "recall": 0.9498,
+      "f1": 0.8713,
+      "support": 3305
+    },
+    "REFUTES": {
+      "precision": 0.8296,
+      "recall": 0.8203,
+      "f1": 0.8249,
+      "support": 3294
+    },
+    "NOT ENOUGH INFO": {
+      "precision": 0.8037,
+      "recall": 0.6682,
+      "f1": 0.7297,
+      "support": 3309
+    }
+  },
+  "confusion": {
+    "SUPPORTS": {
+      "SUPPORTS": 3139,
+      "REFUTES": 64,
+      "NOT ENOUGH INFO": 102,
+      "INVALID": 0
+    },
+    "REFUTES": {
+      "SUPPORTS": 154,
+      "REFUTES": 2702,
+      "NOT ENOUGH INFO": 438,
+      "INVALID": 0
+    },
+    "NOT ENOUGH INFO": {
+      "SUPPORTS": 607,
+      "REFUTES": 491,
+      "NOT ENOUGH INFO": 2211,
+      "INVALID": 0
+    }
+  },
+  "api_usage": {
+    "requests": 9908,
+    "input_tokens": 9255162,
+    "errors": 0
+  },
+  "parsed_by": {
+    "verdict": 0,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 9908,
+    "none": 0
+  },
+  "model": "lev",
+  "model_config": {
+    "backend": "lev",
+    "checkpoint": "interfaze-ai/lev"
+  },
+  "dataset": "fever",
+  "split": "test",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-19T15:00:53"
+}

@@ -1,0 +1,92 @@
+{
+  "n": 500,
+  "accuracy": 0.772,
+  "macro_f1": 0.6426,
+  "micro_f1": 0.772,
+  "invalid": 0,
+  "per_class": {
+    "Supported": {
+      "precision": 0.8889,
+      "recall": 0.8525,
+      "f1": 0.8703,
+      "support": 122
+    },
+    "Refuted": {
+      "precision": 0.93,
+      "recall": 0.7836,
+      "f1": 0.8505,
+      "support": 305
+    },
+    "Not Enough Evidence": {
+      "precision": 0.2952,
+      "recall": 0.8857,
+      "f1": 0.4429,
+      "support": 35
+    },
+    "Conflicting Evidence/Cherrypicking": {
+      "precision": 0.5714,
+      "recall": 0.3158,
+      "f1": 0.4068,
+      "support": 38
+    }
+  },
+  "confusion": {
+    "Supported": {
+      "Supported": 104,
+      "Refuted": 3,
+      "Not Enough Evidence": 11,
+      "Conflicting Evidence/Cherrypicking": 4,
+      "INVALID": 0
+    },
+    "Refuted": {
+      "Supported": 4,
+      "Refuted": 239,
+      "Not Enough Evidence": 58,
+      "Conflicting Evidence/Cherrypicking": 4,
+      "INVALID": 0
+    },
+    "Not Enough Evidence": {
+      "Supported": 0,
+      "Refuted": 3,
+      "Not Enough Evidence": 31,
+      "Conflicting Evidence/Cherrypicking": 1,
+      "INVALID": 0
+    },
+    "Conflicting Evidence/Cherrypicking": {
+      "Supported": 9,
+      "Refuted": 12,
+      "Not Enough Evidence": 5,
+      "Conflicting Evidence/Cherrypicking": 12,
+      "INVALID": 0
+    }
+  },
+  "api_usage": {
+    "requests": 500,
+    "prompt_tokens": 300510,
+    "completion_tokens": 53139,
+    "reasoning_tokens": 0
+  },
+  "parsed_by": {
+    "verdict": 500,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 0,
+    "none": 0
+  },
+  "model": "gpt-5-mini",
+  "model_config": {
+    "backend": "openai",
+    "model": "gpt-5-mini",
+    "reasoning_effort": "minimal",
+    "max_tokens": 2048,
+    "concurrency": 8
+  },
+  "dataset": "averitec",
+  "split": "dev",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-19T07:04:07"
+}
