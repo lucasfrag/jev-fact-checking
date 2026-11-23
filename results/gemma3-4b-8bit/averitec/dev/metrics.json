@@ -1,0 +1,86 @@
+{
+  "n": 500,
+  "accuracy": 0.524,
+  "macro_f1": 0.4328,
+  "micro_f1": 0.524,
+  "invalid": 0,
+  "per_class": {
+    "Supported": {
+      "precision": 0.8556,
+      "recall": 0.6311,
+      "f1": 0.7264,
+      "support": 122
+    },
+    "Refuted": {
+      "precision": 0.858,
+      "recall": 0.4951,
+      "f1": 0.6279,
+      "support": 305
+    },
+    "Not Enough Evidence": {
+      "precision": 0.1348,
+      "recall": 0.8857,
+      "f1": 0.234,
+      "support": 35
+    },
+    "Conflicting Evidence/Cherrypicking": {
+      "precision": 0.75,
+      "recall": 0.0789,
+      "f1": 0.1429,
+      "support": 38
+    }
+  },
+  "confusion": {
+    "Supported": {
+      "Supported": 77,
+      "Refuted": 10,
+      "Not Enough Evidence": 35,
+      "Conflicting Evidence/Cherrypicking": 0,
+      "INVALID": 0
+    },
+    "Refuted": {
+      "Supported": 11,
+      "Refuted": 151,
+      "Not Enough Evidence": 142,
+      "Conflicting Evidence/Cherrypicking": 1,
+      "INVALID": 0
+    },
+    "Not Enough Evidence": {
+      "Supported": 0,
+      "Refuted": 4,
+      "Not Enough Evidence": 31,
+      "Conflicting Evidence/Cherrypicking": 0,
+      "INVALID": 0
+    },
+    "Conflicting Evidence/Cherrypicking": {
+      "Supported": 2,
+      "Refuted": 11,
+      "Not Enough Evidence": 22,
+      "Conflicting Evidence/Cherrypicking": 3,
+      "INVALID": 0
+    }
+  },
+  "parsed_by": {
+    "verdict": 500,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 0,
+    "none": 0
+  },
+  "model": "gemma3-4b-8bit",
+  "model_config": {
+    "backend": "hf",
+    "dtype": "bfloat16",
+    "batch_size": 8,
+    "model": "google/gemma-3-4b-it",
+    "quantization": "8bit"
+  },
+  "dataset": "averitec",
+  "split": "dev",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-23T11:21:34"
+}

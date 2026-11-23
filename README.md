@@ -28,13 +28,14 @@ resultados.ipynb        # tabelas de resultados (salvo já executado)
 
 ## Resultados
 
-Os resultados completos estão versionados em `results/`: 11 modelos × 5 datasets, todos sobre o dataset inteiro
+Os resultados completos estão versionados em `results/`: 12 modelos × 5 datasets, todos sobre o dataset inteiro
 (splits na tabela de datasets abaixo). Cada execução tem as predições (`predictions.jsonl`: id, rótulo correto,
 rótulo previsto e a resposta do modelo), as métricas (`metrics.json`) e um exemplo do prompt usado
 (`prompt_example.txt`). Testes com `--limit` (`_n<N>`) não são versionados.
 
 - **System One:** Jev (`jev-1.14.0`, API), Laya (`laya-multilingual`), Lev.
-- **LLMs abertos (8-bit):** Llama-3.1-8B, Qwen3-8B, Gemma-4-E4B, DeepSeek-R1-Distill-Llama-8B, Mistral-7B-Instruct-v0.3.
+- **LLMs abertos (8-bit):** Llama-3.1-8B, Qwen3-8B, Gemma-4-E4B, Gemma-3-4B, DeepSeek-R1-Distill-Llama-8B,
+  Mistral-7B-Instruct-v0.3.
 - **LLMs proprietários (API da OpenAI):** GPT-6 Luna, GPT-5-mini, GPT-4o-mini.
 
 O [`resultados.ipynb`](resultados.ipynb) está salvo com as saídas, então as tabelas aparecem direto no GitHub. O

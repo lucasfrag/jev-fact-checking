@@ -1,0 +1,86 @@
+{
+  "n": 1535,
+  "accuracy": 0.5199,
+  "macro_f1": 0.4647,
+  "micro_f1": 0.5199,
+  "invalid": 0,
+  "per_class": {
+    "SUPPORTS": {
+      "precision": 0.665,
+      "recall": 0.604,
+      "f1": 0.633,
+      "support": 654
+    },
+    "REFUTES": {
+      "precision": 0.5759,
+      "recall": 0.3597,
+      "f1": 0.4428,
+      "support": 253
+    },
+    "NOT_ENOUGH_INFO": {
+      "precision": 0.4971,
+      "recall": 0.5401,
+      "f1": 0.5177,
+      "support": 474
+    },
+    "DISPUTED": {
+      "precision": 0.209,
+      "recall": 0.3636,
+      "f1": 0.2654,
+      "support": 154
+    }
+  },
+  "confusion": {
+    "SUPPORTS": {
+      "SUPPORTS": 395,
+      "REFUTES": 18,
+      "NOT_ENOUGH_INFO": 146,
+      "DISPUTED": 95,
+      "INVALID": 0
+    },
+    "REFUTES": {
+      "SUPPORTS": 30,
+      "REFUTES": 91,
+      "NOT_ENOUGH_INFO": 80,
+      "DISPUTED": 52,
+      "INVALID": 0
+    },
+    "NOT_ENOUGH_INFO": {
+      "SUPPORTS": 121,
+      "REFUTES": 32,
+      "NOT_ENOUGH_INFO": 256,
+      "DISPUTED": 65,
+      "INVALID": 0
+    },
+    "DISPUTED": {
+      "SUPPORTS": 48,
+      "REFUTES": 17,
+      "NOT_ENOUGH_INFO": 33,
+      "DISPUTED": 56,
+      "INVALID": 0
+    }
+  },
+  "parsed_by": {
+    "verdict": 1535,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 0,
+    "none": 0
+  },
+  "model": "gemma3-4b-8bit",
+  "model_config": {
+    "backend": "hf",
+    "dtype": "bfloat16",
+    "batch_size": 8,
+    "model": "google/gemma-3-4b-it",
+    "quantization": "8bit"
+  },
+  "dataset": "climatefever",
+  "split": "test",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-23T12:22:40"
+}

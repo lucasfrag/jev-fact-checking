@@ -83,3 +83,13 @@ timestamp,model,dataset,split,limit,output_format,n,accuracy,macro_f1,invalid,fa
 2026-11-21T06:25:11,mistral-7b-8bit,climatefever,test,,justification,1535,0.4332,0.3437,0,0,0
 2026-11-21T15:16:20,deepseek-r1-8b-8bit,fever,test,,justification,9908,0.631,0.6142,0,0,0
 2026-11-21T19:57:37,mistral-7b-8bit,fever,test,,justification,9908,0.7099,0.701,0,0,0
+2026-11-23T09:44:46,gemma3-4b-8bit,averitec,dev,,justification,500,0.524,0.4328,0,0,0
+2026-11-23T09:58:05,gemma3-4b-8bit,scifact,dev,,justification,300,0.5433,0.4744,0,0,0
+2026-11-23T11:05:02,gemma3-4b-8bit,averitec,dev,,justification,500,0.524,0.4328,0,0,0
+2026-11-23T11:05:02,gemma3-4b-8bit,scifact,dev,,justification,300,0.5433,0.4744,0,0,0
+2026-11-23T11:05:50,gemma3-4b-8bit,liar,test,,justification,1273,0.3236,0.2741,0,0,0
+2026-11-23T11:21:34,gemma3-4b-8bit,averitec,dev,,justification,500,0.524,0.4328,0,0,0
+2026-11-23T11:21:34,gemma3-4b-8bit,scifact,dev,,justification,300,0.5433,0.4744,0,0,0
+2026-11-23T11:21:34,gemma3-4b-8bit,liar,test,,justification,1273,0.3236,0.2741,0,0,0
+2026-11-23T12:22:40,gemma3-4b-8bit,climatefever,test,,justification,1535,0.5199,0.4647,0,0,0
+2026-11-23T15:53:58,gemma3-4b-8bit,fever,test,,justification,9908,0.671,0.6597,0,0,0
