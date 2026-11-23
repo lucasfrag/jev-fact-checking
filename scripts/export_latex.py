@@ -41,13 +41,13 @@ LABEL_ABBR = {
 }
 MODEL_NAMES = {"jev": "Jev", "laya-multilingual": "Laya (multilingual)", "laya": "Laya (English)", "lev": "Lev",
                "decider-2b": "decider-2b", "llama3.1-8b": "Llama-3.1-8B", "qwen3-8b": "Qwen3-8B",
-               "gemma4-e4b": "Gemma-4-E4B", "deepseek-r1-8b": "DeepSeek-R1-8B", "mistral-7b": "Mistral-7B",
+               "gemma4-e4b": "Gemma-4-E4B", "gemma3-4b": "Gemma-3-4B", "deepseek-r1-8b": "DeepSeek-R1-8B", "mistral-7b": "Mistral-7B",
                "chatgpt": "GPT-6 Luna", "chatgpt-terra": "GPT-6.1 Terra",
                "gpt-5-mini": "GPT-5-mini", "gpt-5-nano": "GPT-5-nano", "gpt-4o-mini": "GPT-4o-mini"}  # ordem das tabelas: 6, 5, 4
 MODEL_ORDER = list(MODEL_NAMES)
 SYSTEM_ONE = {"jev", "laya", "lev", "decider"}
 KIND_ORDER = ["System One", "Open LLM", "Proprietary LLM"]
-KIND_HEADING = {"System One": "System One models", "Open LLM": "Open LLMs ($\\sim$8B)", "Proprietary LLM": "Proprietary LLMs (API)"}
+KIND_HEADING = {"System One": "System One models", "Open LLM": "Open LLMs (4--8B)", "Proprietary LLM": "Proprietary LLMs (API)"}
 
 HEADER = "% Gerado por jev-fact-checking/scripts/export_latex.py -- não edite à mão (rode o script de novo).\n"
 

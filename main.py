@@ -44,6 +44,7 @@ MODELS = {
     "qwen3-8b": dict(_HF, model="Qwen/Qwen3-8B",
                      chat_template_kwargs={"enable_thinking": False}),   # True = modo raciocínio
     "gemma4-e4b": dict(_HF, model="google/gemma-4-E4B-it"),              # ~8B de parâmetros totais
+    "gemma3-4b": dict(_HF, model="google/gemma-3-4b-it"),
     # Não existe DeepSeek-V3.1 de ~8B (o V3.1 tem 671B). Os DeepSeek de 8B são os destilados do R1, que são
     # modelos de raciocínio: `empty_think` fecha o <think> vazio para o veredito sair direto (como o
     # Qwen3 com enable_thinking=False). DeepSeek recomenda não usar system prompt -> merge_system.
