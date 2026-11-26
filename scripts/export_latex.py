@@ -49,6 +49,16 @@ MODEL_ORDER = list(MODEL_NAMES)
 SYSTEM_ONE = {"jev", "laya", "lev", "decider", "clef"}
 KIND_ORDER = ["System One", "Open LLM", "Proprietary LLM"]
 KIND_HEADING = {"System One": "System One models", "Open LLM": "Open LLMs (4--8B)", "Proprietary LLM": "Proprietary LLMs (API)"}
+# Tabelas principais: os modelos pagos (APIs: Jev e GPT) separados dos abertos (rodam localmente).
+PAID_BACKENDS = {"jev", "openai"}
+MAIN_TABLES = [   # (arquivo, label, recorte, título, cabeçalho de cada grupo)
+    ("results_paid.tex", "tab:paid", "paid",
+     "Accuracy (Acc) and macro-F1 (F1), in \\%, of the proprietary models (paid APIs) on each dataset.",
+     {"System One": "System One model", "Proprietary LLM": "LLMs"}),
+    ("results_open.tex", "tab:open", "open",
+     "Accuracy (Acc) and macro-F1 (F1), in \\%, of the open-weight models (run locally) on each dataset.",
+     {"System One": "System One models", "Open LLM": "LLMs (4--8B)"}),
+]
 
 HEADER = "% Gerado por jev-fact-checking/scripts/export_latex.py -- não edite à mão (rode o script de novo).\n"
 
@@ -122,14 +132,22 @@ def notes(runs, legend=""):
     return " ".join(parts)
 
 
-def main_table(runs):
+def access(tag):
+    """'paid' (API paga: Jev, GPT) ou 'open' (pesos abertos, roda localmente)."""
+    return "paid" if MODELS.get(model_info(tag)[0], {}).get("backend") in PAID_BACKENDS else "open"
+
+
+def main_table(runs, caption=r"Accuracy (Acc) and macro-F1 (F1), in \%, on each dataset.", label="tab:main",
+               headings=None):
+    """Acc e F1 macro, modelos x datasets. O negrito é o melhor de cada coluna DENTRO desta tabela."""
+    headings = headings or KIND_HEADING
     datasets = [d for d in REGISTRY if any(r["dataset"] == d for r in runs)]
     by = {(r["tag"], r["dataset"]): r for r in runs}
     tags = sorted({r["tag"] for r in runs}, key=lambda t: (KIND_ORDER.index(model_info(t)[2]),
                                                             sort_key(model_info(t)[0]), t))
     cols = "l" + "cc" * len(datasets)
     out = [HEADER, r"\begin{table*}[t]", r"\centering",
-           r"\caption{Accuracy (Acc) and macro-F1 (F1), in \%, on each dataset.}", r"\label{tab:main}",
+           rf"\caption{{{caption}}}", rf"\label{{{label}}}",
            r"\setlength{\tabcolsep}{4pt}", rf"\begin{{tabular}}{{{cols}}}", r"\toprule",
            "Model & " + " & ".join(rf"\multicolumn{{2}}{{c}}{{{DATASET_NAMES[d]}}}" for d in datasets) + r" \\",
            "".join(rf"\cmidrule(lr){{{2 + 2 * i}-{3 + 2 * i}}}" for i in range(len(datasets))),
@@ -145,7 +163,7 @@ def main_table(runs):
         if kind != kind_prev:
             if kind_prev is not None:
                 out.append(r"\midrule")
-            out.append(rf"\multicolumn{{{1 + 2 * len(datasets)}}}{{l}}{{\textit{{{KIND_HEADING[kind]}}}}} \\")
+            out.append(rf"\multicolumn{{{1 + 2 * len(datasets)}}}{{l}}{{\textit{{{headings[kind]}}}}} \\")
             kind_prev = kind
         any_run = next(r for r in runs if r["tag"] == tag)
         cells = []
@@ -160,7 +178,7 @@ def main_table(runs):
                       fmt(f1, not partial and f1 == bests[d][1], partial)]
         out.append(model_label(any_run) + " & " + " & ".join(cells) + r" \\")
     out += [r"\bottomrule", r"\end{tabular}"]
-    n = notes(runs, "Best complete result per column in bold.")
+    n = notes(runs, "Best complete result per column in this table in bold.")
     if n:
         out.append(rf"\par\smallskip\parbox{{\textwidth}}{{\footnotesize {n}}}")
     out.append(r"\end{table*}")
@@ -217,15 +235,23 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--results", default=os.path.join(ROOT, os.environ.get("RESULTS_DIR", "results")))
     ap.add_argument("--out", default=os.path.join(os.path.dirname(ROOT), "jev-fact-checking-paper", "tables"))
+    ap.add_argument("--per-class", action="store_true",
+                    help="gera também as tabelas de F1 por classe (perclass_<dataset>.tex; fora do artigo por espaço)")
+    ap.add_argument("--single-main", action="store_true",
+                    help="gera também a tabela principal única (results_main.tex), com todos os modelos")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
 
     runs = collect(args.results)
     files = {"datasets.tex": datasets_table()}
-    if runs:
+    for name, label, acc, caption, headings in MAIN_TABLES:
+        rs = [r for r in runs if access(r["tag"]) == acc]
+        if rs:
+            files[name] = main_table(rs, caption, label, headings)
+    if runs and args.single_main:
         files["results_main.tex"] = main_table(runs)
     for d in REGISTRY:
-        if any(r["dataset"] == d for r in runs):
+        if args.per_class and any(r["dataset"] == d for r in runs):
             files[f"perclass_{d}.tex"] = per_class_table(runs, d)
     for name, text in files.items():
         with open(os.path.join(args.out, name), "w", encoding="utf-8") as f:

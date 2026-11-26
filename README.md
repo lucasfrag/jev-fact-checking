@@ -295,8 +295,11 @@ também aparecem, marcadas como `parcial (feitos/total)`. Por padrão, as amostr
 fora (`INCLUIR_AMOSTRAS = True` para incluí-las).
 
 Para o artigo (IJCNN 2027, pasta `../jev-fact-checking-paper`), `scripts/export_latex.py` gera as tabelas LaTeX com
-a mesma leitura: tabela principal (Acc e F1 macro, modelos × datasets), F1 por classe de cada dataset e tabela dos
-datasets. Execuções parciais saem com † e o n/N no rodapé. Na pasta do artigo, `make` regenera as tabelas e compila.
+a mesma leitura: duas tabelas principais (Acc e F1 macro, modelos × datasets), uma dos modelos pagos (APIs: Jev e
+GPT, `results_paid.tex`) e outra dos abertos (o resto, `results_open.tex`), com o negrito dentro de cada tabela, e a
+tabela dos datasets. As tabelas de F1 por classe saíram do artigo por falta de espaço, mas continuam disponíveis com
+`--per-class`, e a tabela única antiga com `--single-main`. Execuções parciais saem com † e o n/N no rodapé. Na pasta
+do artigo, `make` regenera as tabelas e compila.
 
 ## Datasets
 
