@@ -6,6 +6,7 @@ lista de textos (None = falhou; o runner tenta de novo na próxima execução).
   - "laya":   Laya (open-source, local; pacote `laya`), mesma interface do Jev.
   - "lev":    Lev (open-source, Qwen3.5-4B + LoRA; pacote `lev`), mesma interface do Jev.
   - "decider": decider-2b (open-source, Qwen3.5-2B; pacote `decider-ai`), mesma interface do Jev.
+  - "clef":   Clef / Clef-Flash (Cloudflare, open-source, Qwen3.5; código junto dos pesos no HF), mesma interface do Jev.
   - "jev":    Jev pela API do TypeSafe (precisa de TYPESAFE_API_KEY); resposta estruturada, sem texto.
   - "mock":   rótulo aleatório, para testar o pipeline sem modelo.
 """
@@ -395,8 +396,11 @@ class _LocalSystemOne:
             with self.lock:
                 self.usage["requests"] += 1
                 self.usage["input_tokens"] += (out.get("usage") or {}).get("input_tokens", 0) or 0
-            results.append({"choice": ans["choice"], "probabilities": ans.get("probabilities"),
-                            "confidence": ans.get("confidence"), "model": out.get("model") or self.name})
+            res = {"choice": ans["choice"], "probabilities": ans.get("probabilities"),
+                   "confidence": ans.get("confidence"), "model": out.get("model") or self.name}
+            if out.get("extra"):                         # ex.: Clef informa se cortou a evidência
+                res["extra"] = out["extra"]
+            results.append(res)
         return results
 
 
@@ -445,6 +449,76 @@ class DeciderBackend(_LocalSystemOne):
         return out
 
 
+class ClefBackend(_LocalSystemOne):
+    """Clef (Cloudflare, Apache-2.0): Qwen3.5 + uma "joint schema head" que lê a resposta num único forward pass, sem
+    gerar texto. API compatível com o Jev (/v1/systemone): recebe a mesma pergunta Choice do Jev, Laya, Lev e decider.
+      - Cloudflare/clef-flash: 9B (Qwen3.5-9B), 19 GB em bf16 -> numa GPU de 16 GB, rode com --quantization 8bit.
+      - Cloudflare/clef:       27B (Qwen3.8-27B), 55 GB em bf16 -> não cabe numa GPU de 16 GB (ver README).
+    O código de inferência (joint_schema_model.py) vem junto dos pesos no HF; usamos as funções oficiais dele
+    (encode_record, collate_records, systemone_answer), na revisão fixada em MODELS. Precisa de transformers>=5.10 e,
+    para os kernels do Qwen3.5 na GPU, de flash-linear-attention.
+    O contexto é de `max_length` tokens (16.384, o padrão oficial); se a evidência passar disso, o final do `state` é
+    cortado (como no Laya, cada predição registra `truncated` e `state_tokens_dropped`)."""
+
+    name = "clef"
+
+    def __init__(self, model: str = "Cloudflare/clef-flash", revision: Optional[str] = None, device: str = "cuda",
+                 dtype: str = "bfloat16", quantization: Optional[str] = None, max_length: int = 16384):
+        super().__init__()
+        import importlib.util
+        import sys
+        import torch
+        from huggingface_hub import snapshot_download
+
+        self.torch = torch
+        path = snapshot_download(model, revision=revision)
+        mod_name = f"clef_jsm_{(revision or 'main')[:8]}"
+        spec = importlib.util.spec_from_file_location(mod_name, f"{path}/joint_schema_model.py")
+        self.jsm = importlib.util.module_from_spec(spec)
+        sys.modules[mod_name] = self.jsm                 # os @dataclass do módulo procuram o módulo em sys.modules
+        spec.loader.exec_module(self.jsm)
+
+        kw = {}
+        if quantization:            # "8bit" | "4bit" (bitsandbytes); a head, o lm_head e o encoder de visão ficam em bf16
+            from transformers import BitsAndBytesConfig
+            skip = ["lm_head", "visual"]   # o lm_head entra na head (pesos lexicais das opções); a visão não é usada
+            kw["quantization_config"] = (
+                BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
+                                   bnb_4bit_compute_dtype=getattr(torch, dtype), llm_int8_skip_modules=skip)
+                if quantization == "4bit" else BitsAndBytesConfig(load_in_8bit=True, llm_int8_skip_modules=skip))
+        self.model, self.processor = self.jsm.load_release_model(path, device=device, dtype=getattr(torch, dtype), **kw)
+        self.tok = self.processor.tokenizer
+        self.device = torch.device(device)
+        self.max_length = max_length
+        self.version = f"{model}@{(revision or 'main')[:7]}" + (f" ({quantization})" if quantization else "")
+        self.usage.update(truncated=0, state_tokens_dropped=0)
+        mem = (f"{torch.cuda.memory_allocated() / 2**30:.1f} GB na GPU ({torch.cuda.get_device_name(0)})"
+               if torch.cuda.is_available() else "CPU")
+        print(f"  Clef: {self.version}, max_length={max_length}; {mem}", flush=True)
+
+    def _call(self, state, questions) -> dict:
+        jsm, torch = self.jsm, self.torch
+        request = {"model": self.version, "state": state, "questions": questions}
+        enc = jsm.encode_record(self.tok, request, max_length=self.max_length)
+        dropped = 0
+        if len(enc.input_ids) >= self.max_length:       # bateu no limite: mede quanto do state foi cortado
+            dropped = len(jsm.encode_record(self.tok, request, max_length=10**9).input_ids) - len(enc.input_ids)
+        try:
+            with torch.inference_mode():
+                logits = self.model(jsm.collate_records([enc], self.tok.pad_token_id, self.device))[0]
+        except torch.cuda.OutOfMemoryError:
+            torch.cuda.empty_cache()                     # libera e deixa o claim para a próxima execução
+            raise
+        answers = {q.question_id: jsm.systemone_answer(
+                       questions[q.question_id], dict(zip(q.option_ids, ql.float().softmax(-1).tolist())))
+                   for q, ql in zip(enc.questions, logits)}
+        with self.lock:
+            self.usage["truncated"] += int(dropped > 0)
+            self.usage["state_tokens_dropped"] += dropped
+        return {"model": self.version, "answers": answers, "usage": {"input_tokens": len(enc.input_ids)},
+                "extra": {"truncated": dropped > 0, "state_tokens_dropped": dropped}}
+
+
 class MockBackend:
     def __init__(self, seed: int = 0, **_):
         self.rng = random.Random(seed)
@@ -459,7 +533,7 @@ class MockBackend:
 
 
 BACKENDS = {"hf": HFBackend, "openai": OpenAIBackend, "jev": JevBackend, "laya": LayaBackend,
-            "lev": LevBackend, "decider": DeciderBackend, "mock": MockBackend}
+            "lev": LevBackend, "decider": DeciderBackend, "clef": ClefBackend, "mock": MockBackend}
 
 
 def load_backend(cfg: dict):

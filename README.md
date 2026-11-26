@@ -50,6 +50,27 @@ O `download_data.py` baixa as fontes originais e gera exatamente os mesmos arqui
 git clone https://github.com/lucasfrag/jev-fact-checking.git && cd jev-fact-checking
 ```
 
+Use **Python 3.12**, num env do Miniconda (conda-forge). **Não use o Python 3.13**: nesta máquina ele dá segfault
+aleatório no próprio interpretador (ver Laya, abaixo). O `gcc` do conda-forge é para o Triton, que compila os kernels
+do Qwen3.5 (flash-linear-attention) e não acha compilador num WSL recém-instalado.
+
+```bash
+~/miniconda3/bin/conda create -y -n jev --override-channels -c conda-forge python=3.12 gcc gxx
+```
+
+```bash
+~/miniconda3/envs/jev/bin/python -m pip install --index-url https://download.pytorch.org/whl/cu130 "torch==2.11.0"
+```
+
+```bash
+~/miniconda3/envs/jev/bin/python -m pip install "transformers==5.14.1" "accelerate==1.15.0" "bitsandbytes==0.49.2" "huggingface-hub==1.33.0" safetensors "openai>=1.40" flash-linear-attention pillow
+```
+
+Para rodar à mão, ative o env (`conda activate jev`) ou ponha `~/miniconda3/envs/jev/bin` no `PATH`. Sem isso, o
+Triton não acha o `gcc`, e o flash-linear-attention cai para a CPU. Os scripts já fazem isso sozinhos.
+
+Ou, num ambiente que já tenha o torch:
+
 ```bash
 pip install -r requirements.txt
 ```
@@ -139,6 +160,8 @@ Todos sem modo raciocínio (veredito direto).
 | `laya-multilingual` | `convaiinnovations/laya` (multilingual, mmBERT-base) | **o Laya dos experimentos**: lê até 8.192 tokens |
 | `lev` | [`interfaze-ai/lev`](https://huggingface.co/interfaze-ai/lev) (LoRA sobre Qwen3.5-4B) | System One aberto; GPU; ver contaminação |
 | `decider-2b` | [`Mapika/decider-2b`](https://huggingface.co/Mapika/decider-2b) (Qwen3.5-2B) | System One aberto; GPU; ver contaminação |
+| `clef-flash` | [`Cloudflare/clef-flash`](https://huggingface.co/Cloudflare/clef-flash) (9B, Qwen3.5-9B) | System One aberto; GPU; 8-bit na GPU de 16 GB |
+| `clef` | [`Cloudflare/clef`](https://huggingface.co/Cloudflare/clef) (27B, Qwen3.8-27B) | System One aberto; não cabe nesta máquina (ver abaixo) |
 | `llama3.1-8b` | `meta-llama/Llama-3.1-8B-Instruct` | |
 | `qwen3-8b` | `Qwen/Qwen3-8B` | `enable_thinking=False` |
 | `gemma4-e4b` | `google/gemma-4-E4B-it` | ~8B de parâmetros totais (4B efetivos) |
@@ -192,6 +215,35 @@ Todos sem modo raciocínio (veredito direto).
     outros System One, e os pacotes e pesos estão instalados em `~/venvs/s1` e `~/hf-cache`. Mas o teste na CPU
     não terminou, porque os kernels do Qwen3.5 (flash-linear-attention) só rodam na GPU, e a GPU estava ocupada.
     Antes de rodar tudo, teste com `--limit 5`.
+- **Clef e Clef-Flash (Cloudflare, System One abertos)**: [`Cloudflare/clef-flash`](https://huggingface.co/Cloudflare/clef-flash)
+  (9B, pós-treinado do Qwen3.5-9B) e [`Cloudflare/clef`](https://huggingface.co/Cloudflare/clef) (27B, do Qwen3.8-27B),
+  Apache-2.0. A API é compatível com a do Jev, então recebem a **mesma requisição** (pergunta Choice com
+  `{rótulo: definição}`). Uma "joint schema head" lê a resposta num único forward pass, sem gerar texto.
+  - **Código**: o `joint_schema_model.py` vem junto dos pesos no HF. O backend `clef` (`core/models.py`, `ClefBackend`)
+    usa as funções oficiais dele (`encode_record`, `collate_records`, `systemone_answer`), na **revisão fixada** em
+    `MODELS`. O contexto é de 16.384 tokens (o padrão oficial). Se a evidência passar disso, o fim do `state` é cortado,
+    e cada predição registra `truncated` e `state_tokens_dropped`, como no Laya.
+  - **Clef-Flash (9B) em 8-bit**: em bf16 ele tem 19 GB e não cabe na RTX 5060 Ti (16 GB, com ~2,7 GB usados pelo
+    Windows). Rodamos em 8-bit (`--quantization 8bit`, como os LLMs abertos), e os resultados vão para
+    `results/clef-flash-8bit/`. A head, o `lm_head` (que a head usa) e o encoder de visão (não usado) ficam em bf16.
+  - **Clef (27B) não roda nesta máquina.** Em bf16 são 55 GB, em 8-bit ~31 GB, e em 4-bit ~19 GB (as embeddings e o
+    `lm_head`, de 248k × 5.120, não são quantizados). Nada disso cabe em 16 GB de GPU, e o offload para a CPU também
+    não funciona, porque o WSL tem 31 GB de RAM. O código já está pronto (`--model clef`): no servidor, ele precisa
+    de **uma** GPU de ≥ 64 GB em bf16 (ou ≥ 40 GB em 8-bit), porque o `load_release_model` oficial põe o modelo
+    inteiro numa placa só. A outra opção é a API do Workers AI (`@cf/cloudflare/clef`, US$ 0,24 por milhão de tokens
+    de entrada; os ~10,8 M tokens do Jev nos 5 datasets dariam ~US$ 2,60).
+  - **Rodar**: `scripts/run_clef.sh` roda o `clef-flash` em 8-bit em todos os datasets, com retomada e log em
+    `logs/clef.log` e `logs/clef-flash-8bit.log`. Na RTX 5060 Ti: 10,9 GB na GPU, ~0,25 s por claim (~1 h para os
+    5 datasets; a 1ª chamada é mais lenta, porque o Triton compila os kernels). O aviso do transformers "fast path is
+    not available" é por causa do `causal-conv1d` (só a convolução cai para o torch; a atenção linear usa o kernel do
+    flash-linear-attention). Às vezes ele dá segfault ao iniciar o CUDA, como os outros modelos nesta máquina, e o
+    script relança e retoma.
+
+    ```bash
+    setsid nohup bash scripts/run_clef.sh > /dev/null 2>&1 &
+    ```
+
+  - Contaminação: o card não lista os dados de treino, então não dá para verificar (como no Jev e no Laya).
 - **Jev (API do TypeSafe)**: o Jev ([docs](https://docs.typesafe.ai)) é um modelo "System One". Ele
   não gera texto: responde perguntas tipadas. Exporte a chave antes (`export TYPESAFE_API_KEY=...`;
   pega no [console](https://console.typesafe.ai/keys)). Ele não usa GPU.

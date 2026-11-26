@@ -39,6 +39,13 @@ MODELS = {
     # ATENÇÃO (contaminação): o FEVER está no treino dos dois, e o LIAR2 no do decider (ver README).
     "lev": dict(backend="lev", checkpoint="interfaze-ai/lev"),
     "decider-2b": dict(backend="decider", model="Mapika/decider-2b"),
+    # Clef (Cloudflare, Apache-2.0): System One aberto, API compatível com o Jev (mesma pergunta Choice). Qwen3.5 + uma
+    # head que lê a resposta num único forward pass. O código (joint_schema_model.py) vem com os pesos; revisão fixada.
+    #   clef-flash = 9B (Qwen3.5-9B), 19 GB em bf16 -> na GPU de 16 GB: --quantization 8bit (results/clef-flash-8bit/)
+    #   clef       = 27B (Qwen3.8-27B), 55 GB em bf16 -> não cabe na GPU de 16 GB, nem em 4-bit (ver README)
+    "clef-flash": dict(backend="clef", model="Cloudflare/clef-flash",
+                       revision="22b75507981345858dd152fbd9a6f8c0c4068b0a"),
+    "clef": dict(backend="clef", model="Cloudflare/clef", revision="171287b2571042abec9e7b99752aee58216b0ed0"),
 
     "llama3.1-8b": dict(_HF, model="meta-llama/Llama-3.1-8B-Instruct"),
     "qwen3-8b": dict(_HF, model="Qwen/Qwen3-8B",
@@ -96,7 +103,7 @@ def main():
     ap.add_argument("--no-metadata", action="store_true", help="não inclui speaker/data no prompt")
     ap.add_argument("--chunk-size", type=int, default=CHUNK_SIZE)
     ap.add_argument("--quantization", choices=["4bit", "8bit"], default=None,
-                    help="só modelos locais (hf): carrega quantizado (bitsandbytes), p/ GPUs de até ~16 GB. "
+                    help="só modelos locais (hf, clef): carrega quantizado (bitsandbytes), p/ GPUs de até ~16 GB. "
                          "Os resultados vão para results/<modelo>-<quant>/, separados dos de bf16")
     ap.add_argument("--batch-size", type=int, default=None, help="só modelos locais (hf): claims por lote na GPU")
     ap.add_argument("--overwrite", action="store_true", help="ignora predições já salvas")
@@ -124,7 +131,7 @@ def main():
             split = splits.get(d) if isinstance(splits, dict) else splits
             ex = b.load(split, limit=1, seed=args.seed)[0]
             print(f"\n{'=' * 30} {d} (gold: {ex.label}) {'=' * 30}")
-            if MODELS.get(args.model, {}).get("backend") in ("jev", "laya", "lev", "decider"):   # requisição Choice
+            if MODELS.get(args.model, {}).get("backend") in ("jev", "laya", "lev", "decider", "clef"):   # pergunta Choice
                 print(json.dumps(b.build_structured(ex, include_metadata), indent=2, ensure_ascii=False))
                 continue
             for m in b.build_messages(ex, args.output_format, include_metadata):
@@ -135,8 +142,8 @@ def main():
         ap.error(f"modelo '{args.model}' não está em MODELS ({', '.join(MODELS)})")
 
     model_tag, model_cfg = args.model, dict(MODELS[args.model])
-    if args.quantization and model_cfg["backend"] != "hf":
-        ap.error("--quantization só vale para modelos locais do HF (backend hf)")
+    if args.quantization and model_cfg["backend"] not in ("hf", "clef"):
+        ap.error("--quantization só vale para os backends hf e clef")
     if args.batch_size and model_cfg["backend"] not in ("hf", "laya"):
         ap.error("--batch-size só vale para os backends hf e laya")
     if args.quantization or args.batch_size:
