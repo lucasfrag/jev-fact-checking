@@ -11,3 +11,7 @@ openai>=1.40
 # flash-linear-attention
 # Laya (backend "laya"): instale num venv próprio e rode o main.py com o Python dele
 # laya>=0.4.8
+# Open-Jev-9B (backend "open-jev"): peft + o carregador oficial num commit fixado, com --no-deps (ver README)
+# peft==0.19.1
+# open-jev @ git+https://github.com/Zefan-Cai/Open-Jev@bd4118882f733574a3250a4b65fe4d884130c08b
+# OpenJev 27B (backend "jev" com base_url): vLLM num env separado, só no servidor (ver README)

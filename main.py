@@ -46,6 +46,20 @@ MODELS = {
     "clef-flash": dict(backend="clef", model="Cloudflare/clef-flash",
                        revision="22b75507981345858dd152fbd9a6f8c0c4068b0a"),
     "clef": dict(backend="clef", model="Cloudflare/clef", revision="171287b2571042abec9e7b99752aee58216b0ed0"),
+    # Open-Jev-9B (Zefan-Cai, comunitário, Apache-2.0): LoRA + head escalar sobre o Qwen3.5-9B; cada rótulo é pontuado
+    # num forward próprio (Yes/No), até 4.096 tokens por rótulo. Pacote `open-jev` com --no-deps (ver README).
+    #   19 GB em bf16 -> na GPU de 16 GB: --quantization 8bit (results/open-jev-9b-8bit/)
+    "open-jev-9b": dict(backend="open-jev", model="ZefanCai/Open-Jev-9B",
+                        revision="47e966881e489511c0c7f5633a9e1960a676a551"),
+    # OpenJev (openjev, CC BY-NC 4.0): 27B (Qwen3.8-27B), versão aberta do Jev, servida com vLLM + o helper oficial,
+    # que expõe /v1/systemone no formato da API do Jev -> mesmo JevBackend, apontando para o servidor local (sem chave).
+    # Só no servidor (GPU >= 48 GB): scripts/run_openjev.sh sobe o vLLM e o helper e roda tudo (ver README).
+    #   openjev     = v1, checkpoint FP8 (openjev/openjev-FP8, ~29 GB)
+    #   openjev-1.1 = 1.1, pesos bf16 quantizados para FP8 ao carregar (54 GB lidos; ver README)
+    "openjev": dict(backend="jev", model="openjev", base_url="http://127.0.0.1:3000/v1/systemone",
+                    api_key_env=None, concurrency=16, timeout=600),
+    "openjev-1.1": dict(backend="jev", model="openjev-1.1", base_url="http://127.0.0.1:3000/v1/systemone",
+                        api_key_env=None, concurrency=16, timeout=600),
 
     "llama3.1-8b": dict(_HF, model="meta-llama/Llama-3.1-8B-Instruct"),
     "qwen3-8b": dict(_HF, model="Qwen/Qwen3-8B",
@@ -103,7 +117,7 @@ def main():
     ap.add_argument("--no-metadata", action="store_true", help="não inclui speaker/data no prompt")
     ap.add_argument("--chunk-size", type=int, default=CHUNK_SIZE)
     ap.add_argument("--quantization", choices=["4bit", "8bit"], default=None,
-                    help="só modelos locais (hf, clef): carrega quantizado (bitsandbytes), p/ GPUs de até ~16 GB. "
+                    help="só modelos locais (hf, clef, open-jev): carrega quantizado (bitsandbytes), p/ GPUs de até ~16 GB. "
                          "Os resultados vão para results/<modelo>-<quant>/, separados dos de bf16")
     ap.add_argument("--batch-size", type=int, default=None, help="só modelos locais (hf): claims por lote na GPU")
     ap.add_argument("--overwrite", action="store_true", help="ignora predições já salvas")
@@ -131,7 +145,7 @@ def main():
             split = splits.get(d) if isinstance(splits, dict) else splits
             ex = b.load(split, limit=1, seed=args.seed)[0]
             print(f"\n{'=' * 30} {d} (gold: {ex.label}) {'=' * 30}")
-            if MODELS.get(args.model, {}).get("backend") in ("jev", "laya", "lev", "decider", "clef"):   # pergunta Choice
+            if MODELS.get(args.model, {}).get("backend") in ("jev", "laya", "lev", "decider", "clef", "open-jev"):   # pergunta Choice
                 print(json.dumps(b.build_structured(ex, include_metadata), indent=2, ensure_ascii=False))
                 continue
             for m in b.build_messages(ex, args.output_format, include_metadata):
@@ -142,8 +156,8 @@ def main():
         ap.error(f"modelo '{args.model}' não está em MODELS ({', '.join(MODELS)})")
 
     model_tag, model_cfg = args.model, dict(MODELS[args.model])
-    if args.quantization and model_cfg["backend"] not in ("hf", "clef"):
-        ap.error("--quantization só vale para os backends hf e clef")
+    if args.quantization and model_cfg["backend"] not in ("hf", "clef", "open-jev"):
+        ap.error("--quantization só vale para os backends hf, clef e open-jev")
     if args.batch_size and model_cfg["backend"] not in ("hf", "laya"):
         ap.error("--batch-size só vale para os backends hf e laya")
     if args.quantization or args.batch_size:

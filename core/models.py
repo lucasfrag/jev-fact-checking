@@ -7,6 +7,8 @@ lista de textos (None = falhou; o runner tenta de novo na próxima execução).
   - "lev":    Lev (open-source, Qwen3.5-4B + LoRA; pacote `lev`), mesma interface do Jev.
   - "decider": decider-2b (open-source, Qwen3.5-2B; pacote `decider-ai`), mesma interface do Jev.
   - "clef":   Clef / Clef-Flash (Cloudflare, open-source, Qwen3.5; código junto dos pesos no HF), mesma interface do Jev.
+  - "open-jev": Open-Jev-9B (comunitário: LoRA + head sobre o Qwen3.5-9B; pacote `open-jev`), mesma interface do Jev.
+    O OpenJev 27B (openjev/openjev) usa o backend "jev" apontando para o helper local (vLLM; ver README).
   - "jev":    Jev pela API do TypeSafe (precisa de TYPESAFE_API_KEY); resposta estruturada, sem texto.
   - "mock":   rótulo aleatório, para testar o pipeline sem modelo.
 """
@@ -241,18 +243,20 @@ class JevBackend:
     O Jev não gera texto: responde perguntas tipadas. Cada claim vira UMA pergunta Choice com
     `criteria` = {rótulo: definição oficial} e `state` = claim + evidência (Benchmark.build_structured).
     A resposta traz o rótulo escolhido, a probabilidade de cada rótulo e a confiança.
-    Chave na variável de ambiente `api_key_env` (padrão TYPESAFE_API_KEY). Usa só a biblioteca padrão."""
+    Chave na variável de ambiente `api_key_env` (padrão TYPESAFE_API_KEY). Usa só a biblioteca padrão.
+    Também fala com servidores locais compatíveis com a API do Jev (ex.: o helper do OpenJev): `base_url` aponta para o
+    /v1/systemone local e `api_key_env=None` dispensa a chave."""
 
     structured = True
     URL = "https://api.typesafe.ai/v1/systemone"
 
-    def __init__(self, model: str = "jev-1.14.0", api_key_env: str = "TYPESAFE_API_KEY",
+    def __init__(self, model: str = "jev-1.14.0", api_key_env: Optional[str] = "TYPESAFE_API_KEY",
                  base_url: Optional[str] = None, concurrency: int = 8, retries: int = 8,
                  timeout: float = 120):
         import os
         import threading
-        self.key = os.environ.get(api_key_env)
-        if not self.key:
+        self.key = os.environ.get(api_key_env) if api_key_env else None
+        if api_key_env and not self.key:
             raise RuntimeError(f"defina a variável de ambiente {api_key_env} com a chave da API do TypeSafe")
         self.model, self.url = model, base_url or self.URL
         self.concurrency, self.retries, self.timeout = concurrency, retries, timeout
@@ -266,8 +270,10 @@ class JevBackend:
         import urllib.request
         data = json.dumps(body, ensure_ascii=False).encode("utf-8")
         for attempt in range(1, self.retries + 1):
-            req = urllib.request.Request(self.url, data=data, method="POST", headers={
-                "Authorization": f"Bearer {self.key}", "Content-Type": "application/json"})
+            headers = {"Content-Type": "application/json"}
+            if self.key:
+                headers["Authorization"] = f"Bearer {self.key}"
+            req = urllib.request.Request(self.url, data=data, method="POST", headers=headers)
             try:
                 with urllib.request.urlopen(req, timeout=self.timeout) as r:
                     return json.loads(r.read())
@@ -519,6 +525,96 @@ class ClefBackend(_LocalSystemOne):
                 "extra": {"truncated": dropped > 0, "state_tokens_dropped": dropped}}
 
 
+class OpenJevBackend(_LocalSystemOne):
+    """Open-Jev (Zefan-Cai, comunitário; adapter Apache-2.0, código MIT): LoRA + uma head escalar sobre o Qwen3.5-9B,
+    sem gerar texto. https://huggingface.co/ZefanCai/Open-Jev-9B — código: https://github.com/Zefan-Cai/Open-Jev
+    (pacote `open-jev`, instalado com --no-deps num commit fixado; ver README). Não é o OpenJev 27B (openjev/openjev),
+    que roda via vLLM + helper e usa o JevBackend com base_url.
+    Recebe a mesma pergunta Choice do Jev e usa o preditor oficial (`jev.serving.load_predictor`): cada rótulo vira um
+    prompt "Context / Question / Proposed answer ... Answer Yes or No" pontuado de forma independente (um forward por
+    rótulo), e a temperatura salva calibra o softmax entre os rótulos.
+    O limite é de `max_length` tokens (4.096) POR rótulo, e o código oficial recusa (não corta) entradas maiores. Para
+    não perder o claim, cortamos o fim da evidência até caber; cada predição registra `truncated` e
+    `state_tokens_dropped` (tokens de evidência cortados), como no Laya e no Clef.
+    O Qwen3.5-9B tem 19 GB em bf16 (as camadas de texto sozinhas, 13,8 GB) -> numa GPU de 16 GB: --quantization 8bit.
+    O carregador aceita 8-bit (JEV_LOAD_8BIT=1), mas avisa que a head foi treinada contra o bf16."""
+
+    name = "open-jev"
+
+    def __init__(self, model: str = "ZefanCai/Open-Jev-9B", revision: Optional[str] = None, device: str = "cuda:0",
+                 quantization: Optional[str] = None, batch_size: int = 8):
+        super().__init__()
+        import json
+        import os
+        import torch
+        from huggingface_hub import snapshot_download
+
+        self.torch = torch
+        path = snapshot_download(model, revision=revision)
+        ckpt = f"{path}/package/checkpoint"
+        os.environ.pop("JEV_LOAD_8BIT", None)
+        os.environ.pop("JEV_LOAD_4BIT", None)
+        if quantization:            # o carregador oficial lê o modo de bitsandbytes destas variáveis
+            os.environ["JEV_LOAD_8BIT" if quantization == "8bit" else "JEV_LOAD_4BIT"] = "1"
+        from jev.api import candidate_prompts, compile_request
+        from jev.serving import load_predictor
+        self._compile, self._prompts = compile_request, candidate_prompts
+        # o modelo base (Qwen/Qwen3.5-9B) vem na revisão fixada em checkpoint/model.json
+        self.predictor = load_predictor(checkpoint=ckpt, device=device, batch_size=batch_size)
+        dm = self.predictor.scorer.model
+        self.tok, self.max_length = dm.tokenizer, dm.max_length
+        base = json.loads(open(f"{ckpt}/model.json").read())
+        self.version = (f"{model}@{(revision or 'main')[:7]} on {base['model_id']}@{base['revision'][:7]}"
+                        + (f" ({quantization})" if quantization else ""))
+        self.usage.update(truncated=0, state_tokens_dropped=0, candidate_sequences=0)
+        mem = (f"{torch.cuda.memory_allocated() / 2**30:.1f} GB na GPU ({torch.cuda.get_device_name(0)})"
+               if torch.cuda.is_available() else "CPU")
+        print(f"  Open-Jev: {self.version}, max_length={self.max_length} por rótulo, "
+              f"T={self.predictor.temperature:.4f}; {mem}", flush=True)
+
+    def _longest_prompt(self, state, questions) -> int:
+        """Tokens do maior prompt de rótulo, renderizado exatamente como no DecisionModel.forward oficial."""
+        n = 0
+        for rec in self._compile(state, questions):
+            for p in self._prompts(rec):
+                text = self.tok.apply_chat_template([{"role": "user", "content": p}], tokenize=False,
+                                                    add_generation_prompt=True, enable_thinking=False)
+                n = max(n, len(self.tok(text)["input_ids"]))
+        return n
+
+    def _fit(self, state, questions):
+        """Corta o fim de state["evidence"] até o maior prompt caber em max_length. Devolve (state, tokens cortados)."""
+        length = self._longest_prompt(state, questions)
+        if length <= self.max_length:
+            return state, 0
+        if not isinstance(state, dict) or not state.get("evidence"):
+            raise ValueError(f"entrada de {length} tokens > {self.max_length} e sem evidência para cortar")
+        ids = self.tok(state["evidence"], add_special_tokens=False)["input_ids"]
+        keep, fitted = len(ids), dict(state)
+        while length > self.max_length and keep > 0:
+            keep = max(0, keep - (length - self.max_length) - 8)   # folga: o JSON escapa a evidência
+            fitted["evidence"] = self.tok.decode(ids[:keep]) + " [...]"
+            length = self._longest_prompt(fitted, questions)
+        if length > self.max_length:
+            raise ValueError(f"mesmo sem evidência a entrada tem {length} tokens > {self.max_length}")
+        return fitted, len(ids) - keep
+
+    def _call(self, state, questions) -> dict:
+        torch = self.torch
+        state, dropped = self._fit(state, questions)
+        try:
+            out = self.predictor.predict({"state": state, "questions": questions})
+        except torch.cuda.OutOfMemoryError:
+            torch.cuda.empty_cache()                     # libera e deixa o claim para a próxima execução
+            raise
+        with self.lock:
+            self.usage["truncated"] += int(dropped > 0)
+            self.usage["state_tokens_dropped"] += dropped
+            self.usage["candidate_sequences"] += (out.get("metadata") or {}).get("candidate_sequences", 0)
+        return {"model": self.version, "answers": out["answers"], "usage": out.get("usage"),
+                "extra": {"truncated": dropped > 0, "state_tokens_dropped": dropped}}
+
+
 class MockBackend:
     def __init__(self, seed: int = 0, **_):
         self.rng = random.Random(seed)
@@ -533,7 +629,8 @@ class MockBackend:
 
 
 BACKENDS = {"hf": HFBackend, "openai": OpenAIBackend, "jev": JevBackend, "laya": LayaBackend,
-            "lev": LevBackend, "decider": DeciderBackend, "clef": ClefBackend, "mock": MockBackend}
+            "lev": LevBackend, "decider": DeciderBackend, "clef": ClefBackend, "open-jev": OpenJevBackend,
+            "mock": MockBackend}
 
 
 def load_backend(cfg: dict):

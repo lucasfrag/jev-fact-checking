@@ -66,6 +66,13 @@ do Qwen3.5 (flash-linear-attention) e não acha compilador num WSL recém-instal
 ~/miniconda3/envs/jev/bin/python -m pip install "transformers==5.14.1" "accelerate==1.15.0" "bitsandbytes==0.49.2" "huggingface-hub==1.33.0" safetensors "openai>=1.40" flash-linear-attention pillow
 ```
 
+Para o Open-Jev-9B: o `peft` e o carregador oficial num commit fixado. O `--no-deps` é de propósito: o pacote pede
+transformers 5.10.2, e o resto do projeto usa o 5.14.1 (o Open-Jev funciona com ele).
+
+```bash
+~/miniconda3/envs/jev/bin/python -m pip install "peft==0.19.1" && ~/miniconda3/envs/jev/bin/python -m pip install --no-deps "open-jev @ git+https://github.com/Zefan-Cai/Open-Jev@bd4118882f733574a3250a4b65fe4d884130c08b"
+```
+
 Para rodar à mão, ative o env (`conda activate jev`) ou ponha `~/miniconda3/envs/jev/bin` no `PATH`. Sem isso, o
 Triton não acha o `gcc`, e o flash-linear-attention cai para a CPU. Os scripts já fazem isso sozinhos.
 
@@ -220,6 +227,63 @@ O Clef de 27B roda em 8-bit (~31 GB de pesos) numa GPU de 48 GB. Passo a passo n
     git add results/clef-8bit results/summary.csv && git commit -m "Publica os resultados do Clef (27B, 8-bit, 5 datasets)" && git push
     ```
 
+### OpenJev (27B) no servidor do laboratório
+
+O OpenJev ([`openjev/openjev`](https://huggingface.co/openjev/openjev)) é a versão aberta do Jev, com 27B
+(Qwen3.8-27B). Ele roda com o vLLM e um helper oficial que responde em `/v1/systemone` no formato da API do Jev. Por
+isso usa o mesmo `JevBackend` do Jev, apontando para o servidor local (sem chave): o claim, as instruções e os
+rótulos são exatamente os mesmos. O `scripts/run_openjev_27b.sh` faz tudo: baixa os pesos, sobe o vLLM e o helper com
+as flags dos cards, roda os 5 datasets e para os servidores no fim.
+
+- `openjev` (padrão): v1, no checkpoint FP8 ([`openjev/openjev-FP8`](https://huggingface.co/openjev/openjev-FP8),
+  ~29 GB; segundo o card, 84,2% contra 84,0% do modelo em 16 bits). Cabe com folga na GPU de 48 GB.
+- `openjev-1.1`: a versão 1.1 ([`openjev/OpenJev-1.1`](https://huggingface.co/openjev/OpenJev-1.1)). Não tem
+  checkpoint FP8: o vLLM lê os pesos em bf16 (54 GB) e quantiza ao carregar. Não testamos se isso cabe em 48 GB.
+- Uma leitura por pergunta (sem o "read twice", que custa ~3,3× o tempo). Licença dos pesos: CC BY-NC 4.0.
+
+Passo a passo, com o env `jev` e os dados já prontos (passos 1 a 7 do Clef acima):
+
+1. **GPU.** O FP8 do vLLM precisa de uma placa Ampere ou mais nova (A6000, A40, L40S, RTX 6000 Ada). Numa Turing
+   (Quadro RTX 8000) não roda.
+
+2. **Env `openjev` com o vLLM**, separado do `jev` (o vLLM traz o próprio torch). Versões travadas como no card:
+
+    ```bash
+    ~/miniconda3/bin/conda create -y -n openjev --override-channels -c conda-forge python=3.12 gcc gxx
+    ```
+
+    ```bash
+    ~/miniconda3/envs/openjev/bin/python -m pip install "vllm==0.29.0" "openai==3.16.2" "httpx==0.28.1" "transformers==5.17.0" "zstandard==0.25.0"
+    ```
+
+    Se o vLLM não instalar ou não achar a GPU (driver antigo), o card usou o container oficial
+    `vllm/vllm-openai:v0.29.0`.
+
+3. **Teste curto** (20 claims do SciFact). A 1ª vez baixa ~29 GB para `~/hf-cache` (ou `JEV_HF_HOME`); o vLLM leva
+   alguns minutos para subir. Com mais de uma GPU, ponha `CUDA_VISIBLE_DEVICES=<n>` na frente.
+
+    ```bash
+    LIMIT=20 DATASETS=scifact bash scripts/run_openjev_27b.sh
+    ```
+
+    O log principal é `logs/openjev.log`; o do vLLM e o do helper ficam em `logs/openjev-vllm.log` e
+    `logs/openjev-helper.log`. O `results/summary.csv` ganha uma linha `openjev,scifact,dev,20,...`.
+
+4. **Execução completa** (5 datasets; continua se a sessão SSH cair):
+
+    ```bash
+    setsid nohup bash scripts/run_openjev_27b.sh > /dev/null 2>&1 &
+    ```
+
+    Se parar no meio, rodar de novo retoma do último checkpoint. No fim, `results/openjev/helper_version.json` guarda
+    a versão do helper e as constantes de calibração usadas.
+
+5. **Trazer os resultados:**
+
+    ```bash
+    git add results/openjev results/summary.csv && git commit -m "Publica os resultados do OpenJev (27B, FP8, 5 datasets)" && git push
+    ```
+
 ### Modelos (`MODELS` em `main.py`)
 
 Modelos do HF de ~8B rodando direto com `transformers` (`core/models.py`, `HFBackend`): bf16,
@@ -235,6 +299,9 @@ Todos sem modo raciocínio (veredito direto).
 | `decider-2b` | [`Mapika/decider-2b`](https://huggingface.co/Mapika/decider-2b) (Qwen3.5-2B) | System One aberto; GPU; ver contaminação |
 | `clef-flash` | [`Cloudflare/clef-flash`](https://huggingface.co/Cloudflare/clef-flash) (9B, Qwen3.5-9B) | System One aberto; GPU; 8-bit na GPU de 16 GB |
 | `clef` | [`Cloudflare/clef`](https://huggingface.co/Cloudflare/clef) (27B, Qwen3.8-27B) | System One aberto; 8-bit na GPU de 48 GB do servidor (ver abaixo) |
+| `open-jev-9b` | [`ZefanCai/Open-Jev-9B`](https://huggingface.co/ZefanCai/Open-Jev-9B) (LoRA + head sobre Qwen3.5-9B) | System One aberto, comunitário; GPU; 8-bit na GPU de 16 GB |
+| `openjev` | [`openjev/openjev-FP8`](https://huggingface.co/openjev/openjev-FP8) (27B, Qwen3.8-27B) | System One aberto; vLLM + helper, só no servidor (ver acima) |
+| `openjev-1.1` | [`openjev/OpenJev-1.1`](https://huggingface.co/openjev/OpenJev-1.1) (27B, Qwen3.8-27B) | idem, versão 1.1 (FP8 ao carregar) |
 | `llama3.1-8b` | `meta-llama/Llama-3.1-8B-Instruct` | |
 | `qwen3-8b` | `Qwen/Qwen3-8B` | `enable_thinking=False` |
 | `gemma4-e4b` | `google/gemma-4-E4B-it` | ~8B de parâmetros totais (4B efetivos) |
@@ -318,6 +385,26 @@ Todos sem modo raciocínio (veredito direto).
     ```
 
   - Contaminação: o card não lista os dados de treino, então não dá para verificar (como no Jev e no Laya).
+- **Open-Jev-9B (comunitário)**: [`ZefanCai/Open-Jev-9B`](https://huggingface.co/ZefanCai/Open-Jev-9B) é um LoRA
+  (rank 8) e uma head escalar sobre o Qwen3.5-9B (revisão fixada pelo próprio checkpoint), de um autor independente
+  (adapter Apache-2.0, código MIT). Apesar do nome, **não é o OpenJev** (`openjev`, 27B; ver acima).
+  - **Código**: o backend `open-jev` (`core/models.py`, `OpenJevBackend`) usa o preditor oficial do pacote `open-jev`
+    (`jev.serving.load_predictor`, commit fixado). Cada rótulo vira um prompt próprio ("Context / Question / Proposed
+    answer ... Answer Yes or No"), pontuado num forward separado; a temperatura salva (1,897) calibra o softmax entre
+    os rótulos. Mesma pergunta Choice do Jev.
+  - **Limite de 4.096 tokens por rótulo**: o código oficial recusa entradas maiores. Para não perder o claim,
+    cortamos o fim da evidência até caber, e a predição registra `truncated` e `state_tokens_dropped`. Na prática
+    quase não acontece: só 1 claim do SciFact passa do limite (medianas de 300 a 700 tokens).
+  - **8-bit**: as camadas de texto têm 13,8 GB em bf16 e não cabem nos ~12,8 GB livres da RTX 5060 Ti. Rodamos em
+    8-bit (`--quantization 8bit`, pelo `JEV_LOAD_8BIT=1` do próprio carregador), como o Clef-Flash e os LLMs abertos.
+    O carregador avisa que a head foi treinada contra o bf16. Na RTX 5060 Ti: 8,4 GB na GPU, ~1 s por claim.
+
+    ```bash
+    setsid nohup bash scripts/run_open_jev_9b.sh > /dev/null 2>&1 &
+    ```
+
+  - Contaminação: o treino (80.816 exemplos sintéticos de jogos, fluxos de trabalho, atendimento, raciocínio e
+    Wikispeedia; ver `package/metrics.json`) não inclui nenhum dos nossos datasets de fact-checking.
 - **Jev (API do TypeSafe)**: o Jev ([docs](https://docs.typesafe.ai)) é um modelo "System One". Ele
   não gera texto: responde perguntas tipadas. Exporte a chave antes (`export TYPESAFE_API_KEY=...`;
   pega no [console](https://console.typesafe.ai/keys)). Ele não usa GPU.

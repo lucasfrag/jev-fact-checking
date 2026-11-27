@@ -41,12 +41,13 @@ LABEL_ABBR = {
 }
 MODEL_NAMES = {"jev": "Jev", "laya-multilingual": "Laya (multilingual)", "laya": "Laya (English)", "lev": "Lev",
                "decider-2b": "decider-2b", "clef-flash": "Clef-Flash", "clef": "Clef",
+               "open-jev-9b": "Open-Jev-9B", "openjev": "OpenJev", "openjev-1.1": "OpenJev 1.1",
                "llama3.1-8b": "Llama-3.1-8B", "qwen3-8b": "Qwen3-8B",
                "gemma4-e4b": "Gemma-4-E4B", "gemma3-4b": "Gemma-3-4B", "deepseek-r1-8b": "DeepSeek-R1-8B", "mistral-7b": "Mistral-7B",
                "chatgpt": "GPT-6 Luna", "chatgpt-terra": "GPT-6.1 Terra",
                "gpt-5-mini": "GPT-5-mini", "gpt-5-nano": "GPT-5-nano", "gpt-4o-mini": "GPT-4o-mini"}  # ordem das tabelas: 6, 5, 4
 MODEL_ORDER = list(MODEL_NAMES)
-SYSTEM_ONE = {"jev", "laya", "lev", "decider", "clef"}
+SYSTEM_ONE = {"jev", "laya", "lev", "decider", "clef", "open-jev"}
 KIND_ORDER = ["System One", "Open LLM", "Proprietary LLM"]
 KIND_HEADING = {"System One": "System One models", "Open LLM": "Open LLMs (4--8B)", "Proprietary LLM": "Proprietary LLMs (API)"}
 # Tabelas principais: os modelos pagos (APIs: Jev e GPT) separados dos abertos (rodam localmente).
@@ -133,8 +134,10 @@ def notes(runs, legend=""):
 
 
 def access(tag):
-    """'paid' (API paga: Jev, GPT) ou 'open' (pesos abertos, roda localmente)."""
-    return "paid" if MODELS.get(model_info(tag)[0], {}).get("backend") in PAID_BACKENDS else "open"
+    """'paid' (API paga: Jev, GPT) ou 'open' (pesos abertos, roda localmente). Um backend de API apontando para um
+    servidor próprio (base_url, ex.: o OpenJev servido com vLLM) é aberto."""
+    cfg = MODELS.get(model_info(tag)[0], {})
+    return "paid" if cfg.get("backend") in PAID_BACKENDS and not cfg.get("base_url") else "open"
 
 
 def main_table(runs, caption=r"Accuracy (Acc) and macro-F1 (F1), in \%, on each dataset.", label="tab:main",
