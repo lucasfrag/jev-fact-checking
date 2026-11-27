@@ -99,3 +99,8 @@ timestamp,model,dataset,split,limit,output_format,n,accuracy,macro_f1,invalid,fa
 2026-11-26T20:18:15,clef-flash-8bit,liar,test,20,justification,20,0.35,0.2825,0,0,0
 2026-11-26T20:18:20,clef-flash-8bit,climatefever,test,20,justification,20,0.6,0.3194,0,0,0
 2026-11-26T20:18:25,clef-flash-8bit,fever,test,20,justification,20,0.8,0.7731,0,0,0
+2026-11-26T20:21:22,clef-flash-8bit,averitec,dev,,justification,500,0.784,0.6266,0,0,0
+2026-11-26T20:23:05,clef-flash-8bit,scifact,dev,,justification,300,0.81,0.8028,0,0,0
+2026-11-26T20:27:39,clef-flash-8bit,liar,test,,justification,1273,0.4101,0.3753,0,0,0
+2026-11-26T20:33:43,clef-flash-8bit,climatefever,test,,justification,1535,0.5642,0.5203,0,0,0
+2026-11-26T21:11:59,clef-flash-8bit,fever,test,,justification,9908,0.7881,0.7808,0,0,0

@@ -1,0 +1,92 @@
+{
+  "n": 500,
+  "accuracy": 0.784,
+  "macro_f1": 0.6266,
+  "micro_f1": 0.784,
+  "invalid": 0,
+  "per_class": {
+    "Supported": {
+      "precision": 0.8182,
+      "recall": 0.8852,
+      "f1": 0.8504,
+      "support": 122
+    },
+    "Refuted": {
+      "precision": 0.8964,
+      "recall": 0.823,
+      "f1": 0.8581,
+      "support": 305
+    },
+    "Not Enough Evidence": {
+      "precision": 0.3929,
+      "recall": 0.6286,
+      "f1": 0.4835,
+      "support": 35
+    },
+    "Conflicting Evidence/Cherrypicking": {
+      "precision": 0.3438,
+      "recall": 0.2895,
+      "f1": 0.3143,
+      "support": 38
+    }
+  },
+  "confusion": {
+    "Supported": {
+      "Supported": 108,
+      "Refuted": 8,
+      "Not Enough Evidence": 2,
+      "Conflicting Evidence/Cherrypicking": 4,
+      "INVALID": 0
+    },
+    "Refuted": {
+      "Supported": 13,
+      "Refuted": 251,
+      "Not Enough Evidence": 29,
+      "Conflicting Evidence/Cherrypicking": 12,
+      "INVALID": 0
+    },
+    "Not Enough Evidence": {
+      "Supported": 2,
+      "Refuted": 6,
+      "Not Enough Evidence": 22,
+      "Conflicting Evidence/Cherrypicking": 5,
+      "INVALID": 0
+    },
+    "Conflicting Evidence/Cherrypicking": {
+      "Supported": 9,
+      "Refuted": 15,
+      "Not Enough Evidence": 3,
+      "Conflicting Evidence/Cherrypicking": 11,
+      "INVALID": 0
+    }
+  },
+  "api_usage": {
+    "requests": 500,
+    "input_tokens": 350611,
+    "errors": 0,
+    "truncated": 0,
+    "state_tokens_dropped": 0
+  },
+  "parsed_by": {
+    "verdict": 0,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 500,
+    "none": 0
+  },
+  "model": "clef-flash-8bit",
+  "model_config": {
+    "backend": "clef",
+    "model": "Cloudflare/clef-flash",
+    "revision": "22b75507981345858dd152fbd9a6f8c0c4068b0a",
+    "quantization": "8bit"
+  },
+  "dataset": "averitec",
+  "split": "dev",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-26T20:21:22"
+}

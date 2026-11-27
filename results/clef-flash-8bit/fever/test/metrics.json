@@ -1,0 +1,76 @@
+{
+  "n": 9908,
+  "accuracy": 0.7881,
+  "macro_f1": 0.7808,
+  "micro_f1": 0.7881,
+  "invalid": 0,
+  "per_class": {
+    "SUPPORTS": {
+      "precision": 0.75,
+      "recall": 0.9667,
+      "f1": 0.8447,
+      "support": 3305
+    },
+    "REFUTES": {
+      "precision": 0.8154,
+      "recall": 0.806,
+      "f1": 0.8107,
+      "support": 3294
+    },
+    "NOT ENOUGH INFO": {
+      "precision": 0.8186,
+      "recall": 0.5917,
+      "f1": 0.6869,
+      "support": 3309
+    }
+  },
+  "confusion": {
+    "SUPPORTS": {
+      "SUPPORTS": 3195,
+      "REFUTES": 57,
+      "NOT ENOUGH INFO": 53,
+      "INVALID": 0
+    },
+    "REFUTES": {
+      "SUPPORTS": 258,
+      "REFUTES": 2655,
+      "NOT ENOUGH INFO": 381,
+      "INVALID": 0
+    },
+    "NOT ENOUGH INFO": {
+      "SUPPORTS": 807,
+      "REFUTES": 544,
+      "NOT ENOUGH INFO": 1958,
+      "INVALID": 0
+    }
+  },
+  "api_usage": {
+    "requests": 9908,
+    "input_tokens": 5668470,
+    "errors": 0,
+    "truncated": 0,
+    "state_tokens_dropped": 0
+  },
+  "parsed_by": {
+    "verdict": 0,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 9908,
+    "none": 0
+  },
+  "model": "clef-flash-8bit",
+  "model_config": {
+    "backend": "clef",
+    "model": "Cloudflare/clef-flash",
+    "revision": "22b75507981345858dd152fbd9a6f8c0c4068b0a",
+    "quantization": "8bit"
+  },
+  "dataset": "fever",
+  "split": "test",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-26T21:11:59"
+}
