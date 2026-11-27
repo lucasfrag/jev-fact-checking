@@ -28,12 +28,12 @@ resultados.ipynb        # tabelas de resultados (salvo já executado)
 
 ## Resultados
 
-Os resultados completos estão versionados em `results/`: 13 modelos × 5 datasets, todos sobre o dataset inteiro
+Os resultados completos estão versionados em `results/`: 14 modelos × 5 datasets, todos sobre o dataset inteiro
 (splits na tabela de datasets abaixo). Cada execução tem as predições (`predictions.jsonl`: id, rótulo correto,
 rótulo previsto e a resposta do modelo), as métricas (`metrics.json`) e um exemplo do prompt usado
 (`prompt_example.txt`). Testes com `--limit` (`_n<N>`) não são versionados.
 
-- **System One:** Jev (`jev-1.14.0`, API), Laya (`laya-multilingual`), Lev, Clef-Flash (9B, 8-bit).
+- **System One:** Jev (`jev-1.14.0`, API), Laya (`laya-multilingual`), Lev, Clef-Flash (9B, 8-bit), Open-Jev-9B (8-bit).
 - **LLMs abertos (8-bit):** Llama-3.1-8B, Qwen3-8B, Gemma-4-E4B, Gemma-3-4B, DeepSeek-R1-Distill-Llama-8B,
   Mistral-7B-Instruct-v0.3.
 - **LLMs proprietários (API da OpenAI):** GPT-6 Luna, GPT-5-mini, GPT-4o-mini.
@@ -397,7 +397,8 @@ Todos sem modo raciocínio (veredito direto).
     quase não acontece: só 1 claim do SciFact passa do limite (medianas de 300 a 700 tokens).
   - **8-bit**: as camadas de texto têm 13,8 GB em bf16 e não cabem nos ~12,8 GB livres da RTX 5060 Ti. Rodamos em
     8-bit (`--quantization 8bit`, pelo `JEV_LOAD_8BIT=1` do próprio carregador), como o Clef-Flash e os LLMs abertos.
-    O carregador avisa que a head foi treinada contra o bf16. Na RTX 5060 Ti: 8,4 GB na GPU, ~1 s por claim.
+    O carregador avisa que a head foi treinada contra o bf16. Na RTX 5060 Ti: 8,4 GB na GPU, 0,5 a 1 s por claim
+    (~2 h para os 5 datasets).
 
     ```bash
     setsid nohup bash scripts/run_open_jev_9b.sh > /dev/null 2>&1 &

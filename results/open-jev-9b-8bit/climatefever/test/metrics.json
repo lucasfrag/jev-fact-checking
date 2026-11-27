@@ -1,0 +1,93 @@
+{
+  "n": 1535,
+  "accuracy": 0.5941,
+  "macro_f1": 0.5402,
+  "micro_f1": 0.5941,
+  "invalid": 0,
+  "per_class": {
+    "SUPPORTS": {
+      "precision": 0.7331,
+      "recall": 0.5963,
+      "f1": 0.6577,
+      "support": 654
+    },
+    "REFUTES": {
+      "precision": 0.6452,
+      "recall": 0.4743,
+      "f1": 0.5467,
+      "support": 253
+    },
+    "NOT_ENOUGH_INFO": {
+      "precision": 0.4993,
+      "recall": 0.7511,
+      "f1": 0.5998,
+      "support": 474
+    },
+    "DISPUTED": {
+      "precision": 0.4423,
+      "recall": 0.2987,
+      "f1": 0.3566,
+      "support": 154
+    }
+  },
+  "confusion": {
+    "SUPPORTS": {
+      "SUPPORTS": 390,
+      "REFUTES": 15,
+      "NOT_ENOUGH_INFO": 220,
+      "DISPUTED": 29,
+      "INVALID": 0
+    },
+    "REFUTES": {
+      "SUPPORTS": 17,
+      "REFUTES": 120,
+      "NOT_ENOUGH_INFO": 98,
+      "DISPUTED": 18,
+      "INVALID": 0
+    },
+    "NOT_ENOUGH_INFO": {
+      "SUPPORTS": 76,
+      "REFUTES": 31,
+      "NOT_ENOUGH_INFO": 356,
+      "DISPUTED": 11,
+      "INVALID": 0
+    },
+    "DISPUTED": {
+      "SUPPORTS": 49,
+      "REFUTES": 20,
+      "NOT_ENOUGH_INFO": 39,
+      "DISPUTED": 46,
+      "INVALID": 0
+    }
+  },
+  "api_usage": {
+    "requests": 1535,
+    "input_tokens": 2742799,
+    "errors": 0,
+    "truncated": 0,
+    "state_tokens_dropped": 0,
+    "candidate_sequences": 6140
+  },
+  "parsed_by": {
+    "verdict": 0,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 1535,
+    "none": 0
+  },
+  "model": "open-jev-9b-8bit",
+  "model_config": {
+    "backend": "open-jev",
+    "model": "ZefanCai/Open-Jev-9B",
+    "revision": "47e966881e489511c0c7f5633a9e1960a676a551",
+    "quantization": "8bit"
+  },
+  "dataset": "climatefever",
+  "split": "test",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-27T14:09:37"
+}

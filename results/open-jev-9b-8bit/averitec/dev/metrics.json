@@ -1,0 +1,93 @@
+{
+  "n": 500,
+  "accuracy": 0.676,
+  "macro_f1": 0.5818,
+  "micro_f1": 0.676,
+  "invalid": 0,
+  "per_class": {
+    "Supported": {
+      "precision": 0.8919,
+      "recall": 0.8115,
+      "f1": 0.8498,
+      "support": 122
+    },
+    "Refuted": {
+      "precision": 0.9238,
+      "recall": 0.6361,
+      "f1": 0.7534,
+      "support": 305
+    },
+    "Not Enough Evidence": {
+      "precision": 0.219,
+      "recall": 0.8571,
+      "f1": 0.3488,
+      "support": 35
+    },
+    "Conflicting Evidence/Cherrypicking": {
+      "precision": 0.3571,
+      "recall": 0.3947,
+      "f1": 0.375,
+      "support": 38
+    }
+  },
+  "confusion": {
+    "Supported": {
+      "Supported": 99,
+      "Refuted": 5,
+      "Not Enough Evidence": 13,
+      "Conflicting Evidence/Cherrypicking": 5,
+      "INVALID": 0
+    },
+    "Refuted": {
+      "Supported": 3,
+      "Refuted": 194,
+      "Not Enough Evidence": 88,
+      "Conflicting Evidence/Cherrypicking": 20,
+      "INVALID": 0
+    },
+    "Not Enough Evidence": {
+      "Supported": 1,
+      "Refuted": 2,
+      "Not Enough Evidence": 30,
+      "Conflicting Evidence/Cherrypicking": 2,
+      "INVALID": 0
+    },
+    "Conflicting Evidence/Cherrypicking": {
+      "Supported": 8,
+      "Refuted": 9,
+      "Not Enough Evidence": 6,
+      "Conflicting Evidence/Cherrypicking": 15,
+      "INVALID": 0
+    }
+  },
+  "api_usage": {
+    "requests": 500,
+    "input_tokens": 970856,
+    "errors": 0,
+    "truncated": 0,
+    "state_tokens_dropped": 0,
+    "candidate_sequences": 2000
+  },
+  "parsed_by": {
+    "verdict": 0,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 500,
+    "none": 0
+  },
+  "model": "open-jev-9b-8bit",
+  "model_config": {
+    "backend": "open-jev",
+    "model": "ZefanCai/Open-Jev-9B",
+    "revision": "47e966881e489511c0c7f5633a9e1960a676a551",
+    "quantization": "8bit"
+  },
+  "dataset": "averitec",
+  "split": "dev",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-27T13:33:36"
+}

@@ -104,3 +104,9 @@ timestamp,model,dataset,split,limit,output_format,n,accuracy,macro_f1,invalid,fa
 2026-11-26T20:27:39,clef-flash-8bit,liar,test,,justification,1273,0.4101,0.3753,0,0,0
 2026-11-26T20:33:43,clef-flash-8bit,climatefever,test,,justification,1535,0.5642,0.5203,0,0,0
 2026-11-26T21:11:59,clef-flash-8bit,fever,test,,justification,9908,0.7881,0.7808,0,0,0
+2026-11-27T13:25:47,open-jev-9b-8bit,scifact,dev,20,justification,20,0.8,0.5281,0,0,0
+2026-11-27T13:33:36,open-jev-9b-8bit,averitec,dev,,justification,500,0.676,0.5818,0,0,0
+2026-11-27T13:38:16,open-jev-9b-8bit,scifact,dev,,justification,300,0.79,0.7726,0,0,0
+2026-11-27T13:52:39,open-jev-9b-8bit,liar,test,,justification,1273,0.4014,0.3687,0,0,0
+2026-11-27T14:09:37,open-jev-9b-8bit,climatefever,test,,justification,1535,0.5941,0.5402,0,0,0
+2026-11-27T15:28:06,open-jev-9b-8bit,fever,test,,justification,9908,0.8041,0.802,0,0,0

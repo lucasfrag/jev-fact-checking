@@ -1,0 +1,24 @@
+{
+  "state": {
+    "claim": "Building a wall on the U.S.-Mexico border will take literally years.",
+    "speaker": "rick perry (Governor)",
+    "party": "republican",
+    "context": "Radio interview",
+    "evidence": "Meantime, engineering experts agree the wall would most likely take years to complete. Keep in mind, too, it took more than six years to build roughly 700 miles of fence and barriers along the roughly 2,000-mile U. S.-Mexico border."
+  },
+  "instructions": {
+    "task": "Rate the truthfulness of a statement made by a public figure, using PolitiFact's Truth-O-Meter, based on the evidence from the fact-checking report. The burden of proof is on the speaker.",
+    "question": "What is the verdict for `claim`, based only on `evidence`?",
+    "guidelines": [
+      "Use only the information in `evidence` (and the claim's own details), not outside knowledge."
+    ]
+  },
+  "criteria": {
+    "TRUE": "The statement is accurate and there's nothing significant missing.",
+    "MOSTLY TRUE": "The statement is accurate but needs clarification or additional information.",
+    "HALF TRUE": "The statement is partially accurate but leaves out important details or takes things out of context.",
+    "MOSTLY FALSE": "The statement contains an element of truth but ignores critical facts that would give a different impression.",
+    "FALSE": "The statement is not accurate.",
+    "PANTS ON FIRE": "The statement is not accurate and makes a ridiculous claim."
+  }
+}

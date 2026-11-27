@@ -1,0 +1,77 @@
+{
+  "n": 300,
+  "accuracy": 0.79,
+  "macro_f1": 0.7726,
+  "micro_f1": 0.79,
+  "invalid": 0,
+  "per_class": {
+    "SUPPORTS": {
+      "precision": 0.7403,
+      "recall": 0.9194,
+      "f1": 0.8201,
+      "support": 124
+    },
+    "REFUTES": {
+      "precision": 0.7843,
+      "recall": 0.625,
+      "f1": 0.6957,
+      "support": 64
+    },
+    "NOINFO": {
+      "precision": 0.8737,
+      "recall": 0.7411,
+      "f1": 0.8019,
+      "support": 112
+    }
+  },
+  "confusion": {
+    "SUPPORTS": {
+      "SUPPORTS": 114,
+      "REFUTES": 5,
+      "NOINFO": 5,
+      "INVALID": 0
+    },
+    "REFUTES": {
+      "SUPPORTS": 17,
+      "REFUTES": 40,
+      "NOINFO": 7,
+      "INVALID": 0
+    },
+    "NOINFO": {
+      "SUPPORTS": 23,
+      "REFUTES": 6,
+      "NOINFO": 83,
+      "INVALID": 0
+    }
+  },
+  "api_usage": {
+    "requests": 300,
+    "input_tokens": 713619,
+    "errors": 0,
+    "truncated": 1,
+    "state_tokens_dropped": 40,
+    "candidate_sequences": 900
+  },
+  "parsed_by": {
+    "verdict": 0,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 300,
+    "none": 0
+  },
+  "model": "open-jev-9b-8bit",
+  "model_config": {
+    "backend": "open-jev",
+    "model": "ZefanCai/Open-Jev-9B",
+    "revision": "47e966881e489511c0c7f5633a9e1960a676a551",
+    "quantization": "8bit"
+  },
+  "dataset": "scifact",
+  "split": "dev",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-27T13:38:16"
+}
