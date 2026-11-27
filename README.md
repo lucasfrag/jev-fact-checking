@@ -59,7 +59,7 @@ do Qwen3.5 (flash-linear-attention) e não acha compilador num WSL recém-instal
 ```
 
 ```bash
-~/miniconda3/envs/jev/bin/python -m pip install --index-url https://download.pytorch.org/whl/cu130 "torch==2.11.0"
+~/miniconda3/envs/jev/bin/python -m pip install --index-url https://download.pytorch.org/whl/cu130 "torch==2.11.0" "torchvision==0.26.0"
 ```
 
 ```bash
@@ -147,6 +147,79 @@ projetos. Se o modelo ainda não estiver baixado, use `HF_HUB_OFFLINE=0` na prim
   `Justification: ...` + `Verdict: <rótulo>`.
 - `--no-metadata` tira speaker/data/contexto do prompt (AVeriTeC e LIAR).
 
+### Clef (27B) no servidor do laboratório
+
+O Clef de 27B roda em 8-bit (~31 GB de pesos) numa GPU de 48 GB. Passo a passo num Linux sem nada instalado:
+
+1. **GPU e driver.** Veja o modelo da placa e a "CUDA Version" do driver. Placas Ampere ou mais novas (RTX A6000,
+   A40, L40S, RTX 6000 Ada) servem. Uma Quadro RTX 8000 (Turing) não tem bf16 nativo e pode não funcionar.
+
+    ```bash
+    nvidia-smi
+    ```
+
+2. **Miniconda** (se ainda não tiver). O Python da base do Miniconda é 3.13, mas ele não é usado: os experimentos
+   rodam no env `jev`, de Python 3.12.
+
+    ```bash
+    wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -O ~/miniconda.sh && bash ~/miniconda.sh -b -p ~/miniconda3
+    ```
+
+3. **Env `jev`** (Python 3.12, com o `gcc` que o Triton usa):
+
+    ```bash
+    ~/miniconda3/bin/conda create -y -n jev --override-channels -c conda-forge python=3.12 gcc gxx
+    ```
+
+4. **PyTorch.** Use a build de CUDA que o driver suporta: `cu130` se o `nvidia-smi` mostrar CUDA ≥ 13.0, `cu128`
+   se mostrar 12.8 ou 12.9, e `cu126` se mostrar 12.6 ou 12.7. Troque o `cu130` no comando:
+
+    ```bash
+    ~/miniconda3/envs/jev/bin/python -m pip install --index-url https://download.pytorch.org/whl/cu130 "torch==2.11.0" "torchvision==0.26.0"
+    ```
+
+5. **Resto das dependências:**
+
+    ```bash
+    ~/miniconda3/envs/jev/bin/python -m pip install "transformers==5.14.1" "accelerate==1.15.0" "bitsandbytes==0.49.2" "huggingface-hub==1.33.0" safetensors "openai>=1.40" flash-linear-attention pillow
+    ```
+
+6. **Conferir o ambiente** (deve mostrar a GPU com ~48 GB e `bf16 True`):
+
+    ```bash
+    ~/miniconda3/envs/jev/bin/python -c "import torch, transformers, bitsandbytes, fla; print(torch.__version__, torch.cuda.get_device_name(0), round(torch.cuda.get_device_properties(0).total_memory/2**30), 'GB', 'bf16', torch.cuda.is_bf16_supported())"
+    ```
+
+7. **Dados.** Baixe os datasets e confira que são idênticos aos da máquina local (todas as linhas devem dar `OK`):
+
+    ```bash
+    ~/miniconda3/envs/jev/bin/python download_data.py && md5sum -c benchmarks/data.md5
+    ```
+
+8. **Teste curto** (20 claims do SciFact). A 1ª vez baixa os ~55 GB de pesos para `~/hf-cache`; para outro disco,
+   defina `JEV_HF_HOME=/caminho`. Com mais de uma GPU, escolha a placa com `CUDA_VISIBLE_DEVICES=<n>`.
+
+    ```bash
+    MODEL=clef LIMIT=20 DATASETS=scifact bash scripts/run_clef.sh
+    ```
+
+    Confira em `logs/clef-8bit.log` a memória usada na GPU (~31 GB depois de carregar) e o resultado; o
+    `results/summary.csv` ganha uma linha `clef-8bit,scifact,dev,20,...`.
+
+9. **Execução completa** (5 datasets, ~2,5 a 4 h; continua se a sessão SSH cair). Acompanhe com
+   `tail -f logs/clef.log`. Se cair no meio, rodar o mesmo comando retoma do último checkpoint.
+
+    ```bash
+    MODEL=clef setsid nohup bash scripts/run_clef.sh > /dev/null 2>&1 &
+    ```
+
+10. **Trazer os resultados.** Versione a pasta e as linhas novas do `summary.csv` e mande para o GitHub. Na máquina
+    local, `git pull` e `make` no paper atualizam a Tabela III.
+
+    ```bash
+    git add results/clef-8bit results/summary.csv && git commit -m "Publica os resultados do Clef (27B, 8-bit, 5 datasets)" && git push
+    ```
+
 ### Modelos (`MODELS` em `main.py`)
 
 Modelos do HF de ~8B rodando direto com `transformers` (`core/models.py`, `HFBackend`): bf16,
@@ -161,7 +234,7 @@ Todos sem modo raciocínio (veredito direto).
 | `lev` | [`interfaze-ai/lev`](https://huggingface.co/interfaze-ai/lev) (LoRA sobre Qwen3.5-4B) | System One aberto; GPU; ver contaminação |
 | `decider-2b` | [`Mapika/decider-2b`](https://huggingface.co/Mapika/decider-2b) (Qwen3.5-2B) | System One aberto; GPU; ver contaminação |
 | `clef-flash` | [`Cloudflare/clef-flash`](https://huggingface.co/Cloudflare/clef-flash) (9B, Qwen3.5-9B) | System One aberto; GPU; 8-bit na GPU de 16 GB |
-| `clef` | [`Cloudflare/clef`](https://huggingface.co/Cloudflare/clef) (27B, Qwen3.8-27B) | System One aberto; não cabe nesta máquina (ver abaixo) |
+| `clef` | [`Cloudflare/clef`](https://huggingface.co/Cloudflare/clef) (27B, Qwen3.8-27B) | System One aberto; 8-bit na GPU de 48 GB do servidor (ver abaixo) |
 | `llama3.1-8b` | `meta-llama/Llama-3.1-8B-Instruct` | |
 | `qwen3-8b` | `Qwen/Qwen3-8B` | `enable_thinking=False` |
 | `gemma4-e4b` | `google/gemma-4-E4B-it` | ~8B de parâmetros totais (4B efetivos) |
@@ -226,12 +299,13 @@ Todos sem modo raciocínio (veredito direto).
   - **Clef-Flash (9B) em 8-bit**: em bf16 ele tem 19 GB e não cabe na RTX 5060 Ti (16 GB, com ~2,7 GB usados pelo
     Windows). Rodamos em 8-bit (`--quantization 8bit`, como os LLMs abertos), e os resultados vão para
     `results/clef-flash-8bit/`. A head, o `lm_head` (que a head usa) e o encoder de visão (não usado) ficam em bf16.
-  - **Clef (27B) não roda nesta máquina.** Em bf16 são 55 GB, em 8-bit ~31 GB, e em 4-bit ~19 GB (as embeddings e o
-    `lm_head`, de 248k × 5.120, não são quantizados). Nada disso cabe em 16 GB de GPU, e o offload para a CPU também
-    não funciona, porque o WSL tem 31 GB de RAM. O código já está pronto (`--model clef`): no servidor, ele precisa
-    de **uma** GPU de ≥ 64 GB em bf16 (ou ≥ 40 GB em 8-bit), porque o `load_release_model` oficial põe o modelo
-    inteiro numa placa só. A outra opção é a API do Workers AI (`@cf/cloudflare/clef`, US$ 0,24 por milhão de tokens
-    de entrada; os ~10,8 M tokens do Jev nos 5 datasets dariam ~US$ 2,60).
+  - **Clef (27B) não roda na máquina local** (RTX 5060 Ti de 16 GB). Em bf16 são 55 GB, em 8-bit ~31 GB, e em 4-bit
+    ~19 GB (as embeddings e o `lm_head`, de 248k × 5.120, não são quantizados). Nada disso cabe em 16 GB de GPU, e o
+    offload para a CPU também não funciona, porque o WSL tem 31 GB de RAM. O `load_release_model` oficial põe o
+    modelo inteiro numa placa só, então ele precisa de **uma** GPU de ≥ 64 GB em bf16 ou de ≥ 40 GB em 8-bit.
+    **Rodamos em 8-bit na GPU de 48 GB do servidor do laboratório** (mesma quantização do Clef-Flash), com o passo a
+    passo de [Clef (27B) no servidor](#clef-27b-no-servidor-do-laboratório). A alternativa seria a API do Workers AI
+    (`@cf/cloudflare/clef`, US$ 0,24 por milhão de tokens de entrada; ~US$ 2,60 nos 5 datasets).
   - **Rodar**: `scripts/run_clef.sh` roda o `clef-flash` em 8-bit em todos os datasets, com retomada e log em
     `logs/clef.log` e `logs/clef-flash-8bit.log`. Na RTX 5060 Ti: 10,9 GB na GPU, ~0,25 s por claim (~1 h para os
     5 datasets; a 1ª chamada é mais lenta, porque o Triton compila os kernels). O aviso do transformers "fast path is

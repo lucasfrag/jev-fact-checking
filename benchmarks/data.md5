@@ -1,0 +1,10 @@
+77feb3e9d9c62b5bd3a2963aaae5eeb3  benchmarks/averitec/data/dev.jsonl
+4121e109b726e62303d1daa745d08a1d  benchmarks/averitec/data/train.jsonl
+e945f2494a114211555e51bc996c6181  benchmarks/climatefever/data/test.jsonl
+7e0e5be24e0b04777bb4a20c63e9c49e  benchmarks/fever/data/dev.jsonl
+907276df2d17ae47b9b06fca74116f85  benchmarks/fever/data/test.jsonl
+7ff4bd0eeb320db183c2cb3394586dc5  benchmarks/liar/data/dev.jsonl
+190bee731dbb55384bf07207589567f7  benchmarks/liar/data/test.jsonl
+56be24892ebf098fe17529e46cf61d6b  benchmarks/liar/data/train.jsonl
+9fb80887de9acede424e62cfb5af4f5f  benchmarks/scifact/data/dev.jsonl
+5e46d5f78ca40799773250d6979bbfdc  benchmarks/scifact/data/train.jsonl
