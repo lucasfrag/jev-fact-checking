@@ -40,8 +40,8 @@ LABEL_ABBR = {
     "PANTS ON FIRE": "PoF",
 }
 MODEL_NAMES = {"jev": "Jev", "laya-multilingual": "Laya (multilingual)", "laya": "Laya (English)", "lev": "Lev",
-               "decider-2b": "decider-2b", "clef-flash": "Clef-Flash", "clef": "Clef",
-               "open-jev-9b": "Open-Jev-9B", "openjev": "OpenJev", "openjev-1.1": "OpenJev 1.1",
+               "decider-2b": "decider-2b", "clef-flash": "Clef-Flash", "clef": "Clef-27B",
+               "open-jev-9b": "Open-Jev-9B", "openjev": "OpenJev-27B", "openjev-1.1": "OpenJev 1.1",
                "llama3.1-8b": "Llama-3.1-8B", "qwen3-8b": "Qwen3-8B",
                "gemma4-e4b": "Gemma-4-E4B", "gemma3-4b": "Gemma-3-4B", "deepseek-r1-8b": "DeepSeek-R1-8B", "mistral-7b": "Mistral-7B",
                "chatgpt": "GPT-6 Luna", "chatgpt-terra": "GPT-6.1 Terra",
