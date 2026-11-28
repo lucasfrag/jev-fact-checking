@@ -1,0 +1,92 @@
+{
+  "n": 500,
+  "accuracy": 0.806,
+  "macro_f1": 0.6866,
+  "micro_f1": 0.806,
+  "invalid": 0,
+  "per_class": {
+    "Supported": {
+      "precision": 0.8992,
+      "recall": 0.877,
+      "f1": 0.888,
+      "support": 122
+    },
+    "Refuted": {
+      "precision": 0.9294,
+      "recall": 0.8197,
+      "f1": 0.8711,
+      "support": 305
+    },
+    "Not Enough Evidence": {
+      "precision": 0.403,
+      "recall": 0.7714,
+      "f1": 0.5294,
+      "support": 35
+    },
+    "Conflicting Evidence/Cherrypicking": {
+      "precision": 0.4222,
+      "recall": 0.5,
+      "f1": 0.4578,
+      "support": 38
+    }
+  },
+  "confusion": {
+    "Supported": {
+      "Supported": 107,
+      "Refuted": 6,
+      "Not Enough Evidence": 3,
+      "Conflicting Evidence/Cherrypicking": 6,
+      "INVALID": 0
+    },
+    "Refuted": {
+      "Supported": 4,
+      "Refuted": 250,
+      "Not Enough Evidence": 35,
+      "Conflicting Evidence/Cherrypicking": 16,
+      "INVALID": 0
+    },
+    "Not Enough Evidence": {
+      "Supported": 2,
+      "Refuted": 2,
+      "Not Enough Evidence": 27,
+      "Conflicting Evidence/Cherrypicking": 4,
+      "INVALID": 0
+    },
+    "Conflicting Evidence/Cherrypicking": {
+      "Supported": 6,
+      "Refuted": 11,
+      "Not Enough Evidence": 2,
+      "Conflicting Evidence/Cherrypicking": 19,
+      "INVALID": 0
+    }
+  },
+  "api_usage": {
+    "requests": 500,
+    "input_tokens": 350611,
+    "errors": 0,
+    "truncated": 0,
+    "state_tokens_dropped": 0
+  },
+  "parsed_by": {
+    "verdict": 0,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 500,
+    "none": 0
+  },
+  "model": "clef-8bit",
+  "model_config": {
+    "backend": "clef",
+    "model": "Cloudflare/clef",
+    "revision": "171287b2571042abec9e7b99752aee58216b0ed0",
+    "quantization": "8bit"
+  },
+  "dataset": "averitec",
+  "split": "dev",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-28T14:31:32"
+}

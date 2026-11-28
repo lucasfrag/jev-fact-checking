@@ -1,0 +1,92 @@
+{
+  "n": 1535,
+  "accuracy": 0.6137,
+  "macro_f1": 0.5504,
+  "micro_f1": 0.6137,
+  "invalid": 0,
+  "per_class": {
+    "SUPPORTS": {
+      "precision": 0.741,
+      "recall": 0.7217,
+      "f1": 0.7312,
+      "support": 654
+    },
+    "REFUTES": {
+      "precision": 0.7299,
+      "recall": 0.3953,
+      "f1": 0.5128,
+      "support": 253
+    },
+    "NOT_ENOUGH_INFO": {
+      "precision": 0.5792,
+      "recall": 0.6329,
+      "f1": 0.6048,
+      "support": 474
+    },
+    "DISPUTED": {
+      "precision": 0.2881,
+      "recall": 0.4545,
+      "f1": 0.3526,
+      "support": 154
+    }
+  },
+  "confusion": {
+    "SUPPORTS": {
+      "SUPPORTS": 472,
+      "REFUTES": 7,
+      "NOT_ENOUGH_INFO": 126,
+      "DISPUTED": 49,
+      "INVALID": 0
+    },
+    "REFUTES": {
+      "SUPPORTS": 14,
+      "REFUTES": 100,
+      "NOT_ENOUGH_INFO": 64,
+      "DISPUTED": 75,
+      "INVALID": 0
+    },
+    "NOT_ENOUGH_INFO": {
+      "SUPPORTS": 101,
+      "REFUTES": 24,
+      "NOT_ENOUGH_INFO": 300,
+      "DISPUTED": 49,
+      "INVALID": 0
+    },
+    "DISPUTED": {
+      "SUPPORTS": 50,
+      "REFUTES": 6,
+      "NOT_ENOUGH_INFO": 28,
+      "DISPUTED": 70,
+      "INVALID": 0
+    }
+  },
+  "api_usage": {
+    "requests": 1535,
+    "input_tokens": 947901,
+    "errors": 0,
+    "truncated": 0,
+    "state_tokens_dropped": 0
+  },
+  "parsed_by": {
+    "verdict": 0,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 1535,
+    "none": 0
+  },
+  "model": "clef-8bit",
+  "model_config": {
+    "backend": "clef",
+    "model": "Cloudflare/clef",
+    "revision": "171287b2571042abec9e7b99752aee58216b0ed0",
+    "quantization": "8bit"
+  },
+  "dataset": "climatefever",
+  "split": "test",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-28T15:00:31"
+}

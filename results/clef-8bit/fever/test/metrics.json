@@ -1,0 +1,76 @@
+{
+  "n": 9908,
+  "accuracy": 0.8102,
+  "macro_f1": 0.8031,
+  "micro_f1": 0.8102,
+  "invalid": 0,
+  "per_class": {
+    "SUPPORTS": {
+      "precision": 0.7895,
+      "recall": 0.9625,
+      "f1": 0.8675,
+      "support": 3305
+    },
+    "REFUTES": {
+      "precision": 0.8027,
+      "recall": 0.861,
+      "f1": 0.8308,
+      "support": 3294
+    },
+    "NOT ENOUGH INFO": {
+      "precision": 0.8568,
+      "recall": 0.6074,
+      "f1": 0.7109,
+      "support": 3309
+    }
+  },
+  "confusion": {
+    "SUPPORTS": {
+      "SUPPORTS": 3181,
+      "REFUTES": 71,
+      "NOT ENOUGH INFO": 53,
+      "INVALID": 0
+    },
+    "REFUTES": {
+      "SUPPORTS": 175,
+      "REFUTES": 2836,
+      "NOT ENOUGH INFO": 283,
+      "INVALID": 0
+    },
+    "NOT ENOUGH INFO": {
+      "SUPPORTS": 673,
+      "REFUTES": 626,
+      "NOT ENOUGH INFO": 2010,
+      "INVALID": 0
+    }
+  },
+  "api_usage": {
+    "requests": 9908,
+    "input_tokens": 5668470,
+    "errors": 0,
+    "truncated": 0,
+    "state_tokens_dropped": 0
+  },
+  "parsed_by": {
+    "verdict": 0,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 9908,
+    "none": 0
+  },
+  "model": "clef-8bit",
+  "model_config": {
+    "backend": "clef",
+    "model": "Cloudflare/clef",
+    "revision": "171287b2571042abec9e7b99752aee58216b0ed0",
+    "quantization": "8bit"
+  },
+  "dataset": "fever",
+  "split": "test",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-28T16:30:59"
+}
