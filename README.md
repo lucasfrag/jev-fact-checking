@@ -140,12 +140,15 @@ Um teste curto com um modelo de verdade (20 claims do SciFact; na 1ª vez baixa 
 LIMIT=20 DATASETS=scifact bash scripts/run_open_jev_9b.sh
 ```
 
-Se terminar com `=== CONCLUÍDO`, rode o modelo em todos os datasets. Com `setsid nohup`, a execução continua mesmo se
+Se terminar com `=== CONCLUÍDO`, rode o modelo em todos os datasets. Com `nohup ... &`, a execução continua mesmo se
 você fechar o terminal ou cair a conexão SSH:
 
 ```bash
-setsid nohup bash scripts/run_open_jev_9b.sh > /dev/null 2>&1 &
+nohup bash scripts/run_open_jev_9b.sh > /dev/null 2>&1 &
 ```
+
+Para conferir se está rodando: `pgrep -af "scripts/run_|main.py"`. Rode o comando **uma vez só**: duas cópias ao mesmo
+tempo disputam a GPU e falham.
 
 Acompanhe pelo log (`Ctrl+C` só para de mostrar; a execução continua):
 
@@ -191,19 +194,19 @@ Se criou um token só para isso, revogue-o no GitHub.
 
 Todos os comandos rodam de dentro da pasta do projeto. Os scripts `run_*.sh` têm retomada, novas tentativas e log em
 `logs/`; aceitam `LIMIT=20 DATASETS=scifact` na frente para um teste curto. Para rodar em segundo plano, use
-`setsid nohup <comando> > /dev/null 2>&1 &`, como no passo 5.
+`nohup <comando> > /dev/null 2>&1 &`, como no passo 5.
 
 | Modelo | Comando | GPU | Pesos | Tempo (5 datasets) |
 |---|---|---|---|---|
 | Clef-Flash (9B) | `bash scripts/run_clef.sh` | ~11 GB | 19 GB | ~1 h¹ |
-| Clef (27B) | `MODEL=clef bash scripts/run_clef.sh` | ~31 GB (48 GB, Ampere+) | 55 GB | 2,5 a 4 h² |
+| Clef (27B) | `MODEL=clef bash scripts/run_clef.sh` | ~31 GB (48 GB, Ampere+) | 55 GB | ~2 h² |
 | Open-Jev-9B | `bash scripts/run_open_jev_9b.sh` | ~8,4 GB | 19 GB | ~2 h¹ |
 | OpenJev (27B) | `bash scripts/run_openjev_27b.sh` | 90% de uma GPU de 48 GB, Ampere+ | 29 GB | — |
 | LLMs abertos | `bash scripts/run.sh --model qwen3-8b --quantization 8bit` | ~10 GB | ~16 GB | várias horas |
 | Jev (API) | `bash scripts/run.sh --model jev` | — | — | — |
 | GPT (API) | `bash scripts/run.sh --model gpt-5-mini` | — | — | — |
 
-¹ medido numa RTX 5060 Ti de 16 GB. ² estimativa.
+¹ medido numa RTX 5060 Ti de 16 GB. ² medido na GPU de 48 GB do servidor do laboratório.
 
 - **Logs**: `logs/clef.log` e `logs/<modelo>.log` (Clef), `logs/open-jev.log` (Open-Jev-9B), `logs/openjev.log` mais
   `logs/openjev-vllm.log` e `logs/openjev-helper.log` (OpenJev).

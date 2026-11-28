@@ -2,7 +2,7 @@
 # Roda o Open-Jev-9B (comunitário: LoRA + head sobre o Qwen3.5-9B) na GPU, em todos os datasets, com retomada e novas
 # tentativas. Use com a GPU livre. Não confundir com o OpenJev 27B (scripts/run_openjev_27b.sh, só no servidor).
 #
-#   setsid nohup bash scripts/run_open_jev_9b.sh > /dev/null 2>&1 &      # log em logs/open-jev.log
+#   nohup bash scripts/run_open_jev_9b.sh > /dev/null 2>&1 &      # log em logs/open-jev.log
 #   LIMIT=20 DATASETS=scifact bash scripts/run_open_jev_9b.sh            # teste curto
 #
 # Variáveis: QUANT (padrão 8bit: o Qwen3.5-9B tem 19 GB em bf16 e não cabe numa GPU de 16 GB; vazio = bf16, que é como

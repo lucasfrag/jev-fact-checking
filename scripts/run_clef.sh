@@ -2,7 +2,7 @@
 # Roda o Clef (Cloudflare, System One aberto) na GPU, em todos os datasets, com retomada e novas tentativas.
 # Use com a GPU livre (sem outro job de GPU rodando ao mesmo tempo).
 #
-#   setsid nohup bash scripts/run_clef.sh > /dev/null 2>&1 &              # log em logs/clef.log
+#   nohup bash scripts/run_clef.sh > /dev/null 2>&1 &              # log em logs/clef.log
 #   DATASETS=fever bash scripts/run_clef.sh
 #   MODEL=clef bash scripts/run_clef.sh                                    # 27B em 8-bit (~31 GB): GPU de 48 GB do servidor
 #   MODEL=clef QUANT= bash scripts/run_clef.sh                             # 27B em bf16: precisa de GPU >= 64 GB

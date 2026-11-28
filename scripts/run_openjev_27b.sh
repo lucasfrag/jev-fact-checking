@@ -5,7 +5,7 @@
 # "read twice"). Precisa de UMA GPU de >= 48 GB e do env conda `openjev` com o vLLM (ver README).
 #
 #   LIMIT=20 DATASETS=scifact bash scripts/run_openjev_27b.sh                 # teste curto
-#   setsid nohup bash scripts/run_openjev_27b.sh > /dev/null 2>&1 &          # tudo; log em logs/openjev.log
+#   nohup bash scripts/run_openjev_27b.sh > /dev/null 2>&1 &          # tudo; log em logs/openjev.log
 #   MODEL=openjev-1.1 bash scripts/run_openjev_27b.sh                        # OpenJev 1.1 (ver README: memória)
 #
 # Variáveis: MODEL (openjev = v1 no checkpoint FP8, padrão | openjev-1.1), DATASETS, LIMIT, CHUNK (64), MAX_TRIES (4),

@@ -2,7 +2,7 @@
 # Roda os System One abertos que precisam de GPU (Lev, decider-2b: kernels Triton), um modelo por vez, com retomada
 # e novas tentativas. Use com a GPU livre (sem o run_local_overnight.sh rodando ao mesmo tempo).
 #
-#   setsid nohup bash scripts/run_system_one_gpu.sh > /dev/null 2>&1 &          # log em logs/system_one_gpu.log
+#   nohup bash scripts/run_system_one_gpu.sh > /dev/null 2>&1 &          # log em logs/system_one_gpu.log
 #   MODELS=lev DATASETS=fever bash scripts/run_system_one_gpu.sh
 #
 # Variáveis: MODELS (padrão "lev decider-2b"), DATASETS (padrão: os 4 menores), PY (Python com `lev` e `decider`,
