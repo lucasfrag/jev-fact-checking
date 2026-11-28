@@ -10,20 +10,30 @@
 #
 # Variáveis: MODEL (openjev = v1 no checkpoint FP8, padrão | openjev-1.1), DATASETS, LIMIT, CHUNK (64), MAX_TRIES (4),
 #   PY (env envs/jev, roda o main.py), VLLM_ENV (env com o vLLM; padrão envs/openjev do projeto), JEV_HF_HOME,
-#   CUDA_VISIBLE_DEVICES, VLLM_PORT (8000), HELPER_PORT (3000; o main.py usa 3000), READY_TIMEOUT (s, 3600),
+#   CUDA_VISIBLE_DEVICES, VLLM_PORT, HELPER_PORT (padrão: portas livres), READY_TIMEOUT (s, 3600),
 #   MODEL_DIR (pasta com os pesos já baixados, em vez do cache do HF).
 set -u
 cd "$(dirname "$0")/.."
 source scripts/env.sh   # tudo dentro do projeto: envs/, hf-cache/, .cache/
+jev_require_gpu || exit 1
 MODEL=${MODEL:-openjev}
-PY=${PY:-"$(jev_env jev)/bin/python"}
-VLLM_ENV=${VLLM_ENV:-"$(jev_env openjev)"}
+if [ -z "${PY:-}" ]; then PY="$(jev_env jev)/bin/python" || exit 1; fi
+if [ -z "${VLLM_ENV:-}" ]; then VLLM_ENV="$(jev_env openjev openjev)" || exit 1; fi
 DATASETS=${DATASETS:-"averitec scifact liar climatefever fever"}
 LIMIT=${LIMIT:-}
 CHUNK=${CHUNK:-64}
 MAX_TRIES=${MAX_TRIES:-4}
-VLLM_PORT=${VLLM_PORT:-8000}
-HELPER_PORT=${HELPER_PORT:-3000}
+# Portas: num servidor compartilhado, 8000/3000 podem ser de outra pessoa (e o script falaria com o servidor dela).
+# Sem VLLM_PORT/HELPER_PORT, usa portas livres escolhidas pelo sistema; com elas, confere que estão livres.
+free_port() { "$PY" -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])'; }
+in_use() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
+VLLM_PORT=${VLLM_PORT:-$(free_port)}
+HELPER_PORT=${HELPER_PORT:-$(free_port)}
+while [ "$HELPER_PORT" = "$VLLM_PORT" ]; do HELPER_PORT=$(free_port); done
+for p in "$VLLM_PORT" "$HELPER_PORT"; do
+  if in_use "$p"; then echo "a porta $p já está em uso (outro usuário?): escolha outra com VLLM_PORT/HELPER_PORT" >&2; exit 1; fi
+done
+export OPENJEV_URL="http://127.0.0.1:$HELPER_PORT/v1/systemone"   # o main.py lê esta URL
 READY_TIMEOUT=${READY_TIMEOUT:-3600}
 export TOKENIZERS_PARALLELISM=false
 export PATH="$VLLM_ENV/bin:$PATH"   # gcc/nvcc do env para o Triton/torch.compile do vLLM
@@ -46,7 +56,7 @@ say() { echo "[$(date +%F\ %T)] $*" | tee -a "$LOG"; }
 VPY="$VLLM_ENV/bin/python"
 [ -x "$VPY" ] && [ -x "$VLLM_ENV/bin/vllm" ] || { say "não achei o vLLM em $VLLM_ENV (ver README)"; exit 1; }
 
-say "=== início: modelo=$MODEL ($WREPO@${WREV:0:7}) datasets=[$DATASETS] HF_HOME=$HF_HOME GPU=${CUDA_VISIBLE_DEVICES:-todas}"
+say "=== início: modelo=$MODEL ($WREPO@${WREV:0:7}) datasets=[$DATASETS] HF_HOME=$HF_HOME GPU=${CUDA_VISIBLE_DEVICES:-todas} portas: vLLM=$VLLM_PORT helper=$HELPER_PORT"
 say "baixando os pesos e o helper (pula o que já estiver no cache)"
 if [ -n "${MODEL_DIR:-}" ]; then WDIR=$MODEL_DIR   # pesos já baixados numa pasta (ex.: hf download ... --local-dir)
 else WDIR=$("$VPY" -c "from huggingface_hub import snapshot_download as d; print(d('$WREPO', revision='$WREV'))" 2>>"$LOG") \

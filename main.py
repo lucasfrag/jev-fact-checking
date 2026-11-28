@@ -33,6 +33,8 @@ from benchmarks import REGISTRY, get_benchmark
 #   Se faltar memória na GPU: batch_size menor e/ou quantization="8bit" | "4bit" (bitsandbytes).
 # Todos sem modo raciocínio (veredito direto).
 _HF = dict(backend="hf", dtype="bfloat16", batch_size=8)
+# OpenJev (27B): helper local que o scripts/run_openjev_27b.sh sobe numa porta livre e passa em OPENJEV_URL
+_OPENJEV_URL = os.environ.get("OPENJEV_URL", "http://127.0.0.1:3000/v1/systemone")
 MODELS = {
     # Jev (TypeSafe) pela API: exporte TYPESAFE_API_KEY. Não gera texto: cada claim vira uma pergunta Choice
     # com {rótulo: definição} (core/models.py, JevBackend). Versão fixada (jev-latest muda com o tempo).
@@ -66,9 +68,9 @@ MODELS = {
     # Só no servidor (GPU >= 48 GB): scripts/run_openjev.sh sobe o vLLM e o helper e roda tudo (ver README).
     #   openjev     = v1, checkpoint FP8 (openjev/openjev-FP8, ~29 GB)
     #   openjev-1.1 = 1.1, pesos bf16 quantizados para FP8 ao carregar (54 GB lidos; ver README)
-    "openjev": dict(backend="jev", model="openjev", base_url="http://127.0.0.1:3000/v1/systemone",
+    "openjev": dict(backend="jev", model="openjev", base_url=_OPENJEV_URL,
                     api_key_env=None, concurrency=16, timeout=600),
-    "openjev-1.1": dict(backend="jev", model="openjev-1.1", base_url="http://127.0.0.1:3000/v1/systemone",
+    "openjev-1.1": dict(backend="jev", model="openjev-1.1", base_url=_OPENJEV_URL,
                         api_key_env=None, concurrency=16, timeout=600),
 
     "llama3.1-8b": dict(_HF, model="meta-llama/Llama-3.1-8B-Instruct"),

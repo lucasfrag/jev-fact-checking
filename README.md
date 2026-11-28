@@ -50,46 +50,44 @@ O `download_data.py` baixa as fontes originais e gera exatamente os mesmos arqui
 git clone https://github.com/lucasfrag/jev-fact-checking.git && cd jev-fact-checking
 ```
 
-**Tudo fica dentro da pasta do projeto** (e fora do git): os envs conda em `envs/` (`envs/jev`, `envs/openjev`), os
-pesos do Hugging Face em `hf-cache/` e os caches de Triton, CUDA e vLLM em `.cache/`. Os `scripts/run_*.sh` (via
-`scripts/env.sh`) e o `main.py` já apontam para lá; para pôr os pesos em outro disco, use `JEV_HF_HOME=/caminho`. Rode
-os comandos abaixo de dentro da pasta do projeto. Fora dela ficam só o próprio Miniconda (`~/miniconda3`, com o cache
-de pacotes do conda) e o cache do pip.
+**Tudo fica dentro da pasta do projeto** (e fora do git), para ele poder rodar num servidor compartilhado e ser
+apagado inteiro no fim. Nada vai para o home:
 
-Use **Python 3.12**, num env do Miniconda (conda-forge). **Não use o Python 3.13**: nesta máquina ele dá segfault
-aleatório no próprio interpretador (ver Laya, abaixo). O `gcc` do conda-forge é para o Triton, que compila os kernels
-do Qwen3.5 (flash-linear-attention) e não acha compilador num WSL recém-instalado.
+| Pasta | O que tem |
+|---|---|
+| `envs/conda` | o Miniconda do projeto |
+| `envs/jev`, `envs/openjev` | envs conda (Python 3.12); o `openjev` só para o OpenJev 27B |
+| `hf-cache/` | pesos do Hugging Face (e o token, se fizer `hf auth login`); outro disco: `JEV_HF_HOME=/caminho` |
+| `.cache/` | caches de Triton, CUDA, vLLM, flashinfer, torch.compile e pip |
+| `benchmarks/*/data/`, `results/`, `logs/` | dados, resultados e logs |
+
+O `scripts/setup.sh` instala tudo isso (pula o que já estiver pronto) e confere os dados com `benchmarks/data.md5`.
+Os `scripts/run_*.sh` (via `scripts/env.sh`) e o `main.py` já apontam para essas pastas, e o `PYTHONNOUSERSITE=1`
+faz o Python ignorar pacotes do `~/.local`. Fora da pasta só ficam arquivos temporários do `/tmp` durante a execução.
 
 ```bash
-~/miniconda3/bin/conda create -y -p envs/jev --override-channels -c conda-forge python=3.12 gcc gxx
+bash scripts/setup.sh
 ```
 
-```bash
-envs/jev/bin/python -m pip install --index-url https://download.pytorch.org/whl/cu130 "torch==2.11.0" "torchvision==0.26.0"
-```
+A build do PyTorch depende do driver (`nvidia-smi`, "CUDA Version"): `cu130` (padrão) se for ≥ 13.0, `cu128` se for
+12.8 ou 12.9, `cu126` se for 12.6 ou 12.7, por exemplo `TORCH_CUDA=cu128 bash scripts/setup.sh`. Para o OpenJev 27B,
+`bash scripts/setup.sh openjev` cria também o env com o vLLM.
+
+Use **Python 3.12** (o `setup.sh` já usa). **Não use o Python 3.13**: nesta máquina ele dá segfault aleatório no
+próprio interpretador (ver Laya, abaixo). O `gcc` do conda-forge é para o Triton, que compila os kernels do Qwen3.5
+(flash-linear-attention). O Open-Jev-9B é instalado com `--no-deps` de propósito: o pacote pede transformers 5.10.2, e
+o resto do projeto usa o 5.14.1 (o Open-Jev funciona com ele).
+
+Para rodar à mão, ative o env (`envs/conda/bin/conda activate ./envs/jev`, ou ponha `envs/jev/bin` no `PATH`) e rode
+de dentro da pasta do projeto. Sem o `PATH`, o Triton não acha o `gcc`, e o flash-linear-attention cai para a CPU. Os
+scripts já fazem isso sozinhos.
+
+**GPU num servidor compartilhado.** Com mais de uma GPU na máquina, os `scripts/run_*.sh` se recusam a rodar sem
+`CUDA_VISIBLE_DEVICES`. Sem ela, o PyTorch e o vLLM pegariam a GPU 0, que pode ser de outra pessoa. Defina uma vez
+por sessão a sua placa (no servidor do laboratório, a 4):
 
 ```bash
-envs/jev/bin/python -m pip install "transformers==5.14.1" "accelerate==1.15.0" "bitsandbytes==0.49.2" "huggingface-hub==1.33.0" safetensors "openai>=1.40" flash-linear-attention pillow
-```
-
-Para o Open-Jev-9B: o `peft` e o carregador oficial num commit fixado. O `--no-deps` é de propósito: o pacote pede
-transformers 5.10.2, e o resto do projeto usa o 5.14.1 (o Open-Jev funciona com ele).
-
-```bash
-envs/jev/bin/python -m pip install "peft==0.19.1" && envs/jev/bin/python -m pip install --no-deps "open-jev @ git+https://github.com/Zefan-Cai/Open-Jev@bd4118882f733574a3250a4b65fe4d884130c08b"
-```
-
-Para rodar à mão, ative o env (`conda activate ./envs/jev`) ou ponha `envs/jev/bin` no `PATH`. Sem isso, o
-Triton não acha o `gcc`, e o flash-linear-attention cai para a CPU. Os scripts já fazem isso sozinhos.
-
-Ou, num ambiente que já tenha o torch:
-
-```bash
-pip install -r requirements.txt
-```
-
-```bash
-python download_data.py
+export CUDA_VISIBLE_DEVICES=4
 ```
 
 Para usar só uma placa (ex.: a 2), defina a variável antes do comando. Dentro do Python, essa placa
@@ -171,46 +169,26 @@ O Clef de 27B roda em 8-bit (~31 GB de pesos) numa GPU de 48 GB. Passo a passo n
     nvidia-smi
     ```
 
-2. **Miniconda** (se ainda não tiver). O Python da base do Miniconda é 3.13, mas ele não é usado: os experimentos
-   rodam no env `envs/jev`, de Python 3.12, dentro do projeto.
+2. **Projeto no HD de trabalho e GPU.** Clone dentro do HD que você vai usar (tudo vai ficar nessa pasta) e escolha a
+   sua placa para a sessão (com mais de uma GPU, os scripts não rodam sem isso):
 
     ```bash
-    wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -O ~/miniconda.sh && bash ~/miniconda.sh -b -p ~/miniconda3
+    git clone https://github.com/lucasfrag/jev-fact-checking.git && cd jev-fact-checking
     ```
-
-3. **Env `envs/jev`** (Python 3.12, com o `gcc` que o Triton usa), dentro da pasta do projeto:
 
     ```bash
-    ~/miniconda3/bin/conda create -y -p envs/jev --override-channels -c conda-forge python=3.12 gcc gxx
+    export CUDA_VISIBLE_DEVICES=4
     ```
 
-4. **PyTorch.** Use a build de CUDA que o driver suporta: `cu130` se o `nvidia-smi` mostrar CUDA ≥ 13.0, `cu128`
-   se mostrar 12.8 ou 12.9, e `cu126` se mostrar 12.6 ou 12.7. Troque o `cu130` no comando:
+3. **Instalar tudo** (Miniconda, env `envs/jev`, dados conferidos pelo md5). Troque o `cu130` conforme o driver
+   (ver passo 1: `cu128` para 12.8/12.9, `cu126` para 12.6/12.7). No fim ele mostra a GPU, que deve ter ~48 GB e
+   `bf16=True`:
 
     ```bash
-    envs/jev/bin/python -m pip install --index-url https://download.pytorch.org/whl/cu130 "torch==2.11.0" "torchvision==0.26.0"
+    TORCH_CUDA=cu130 bash scripts/setup.sh
     ```
 
-5. **Resto das dependências:**
-
-    ```bash
-    envs/jev/bin/python -m pip install "transformers==5.14.1" "accelerate==1.15.0" "bitsandbytes==0.49.2" "huggingface-hub==1.33.0" safetensors "openai>=1.40" flash-linear-attention pillow
-    ```
-
-6. **Conferir o ambiente** (deve mostrar a GPU com ~48 GB e `bf16 True`):
-
-    ```bash
-    envs/jev/bin/python -c "import torch, transformers, bitsandbytes, fla; print(torch.__version__, torch.cuda.get_device_name(0), round(torch.cuda.get_device_properties(0).total_memory/2**30), 'GB', 'bf16', torch.cuda.is_bf16_supported())"
-    ```
-
-7. **Dados.** Baixe os datasets e confira que são idênticos aos da máquina local (todas as linhas devem dar `OK`):
-
-    ```bash
-    envs/jev/bin/python download_data.py && md5sum -c benchmarks/data.md5
-    ```
-
-8. **Teste curto** (20 claims do SciFact). A 1ª vez baixa os ~55 GB de pesos para `hf-cache/`, dentro do projeto; para outro disco,
-   defina `JEV_HF_HOME=/caminho`. Com mais de uma GPU, escolha a placa com `CUDA_VISIBLE_DEVICES=<n>`.
+4. **Teste curto** (20 claims do SciFact). A 1ª vez baixa os ~55 GB de pesos para `hf-cache/`, dentro do projeto.
 
     ```bash
     MODEL=clef LIMIT=20 DATASETS=scifact bash scripts/run_clef.sh
@@ -219,14 +197,14 @@ O Clef de 27B roda em 8-bit (~31 GB de pesos) numa GPU de 48 GB. Passo a passo n
     Confira em `logs/clef-8bit.log` a memória usada na GPU (~31 GB depois de carregar) e o resultado; o
     `results/summary.csv` ganha uma linha `clef-8bit,scifact,dev,20,...`.
 
-9. **Execução completa** (5 datasets, ~2,5 a 4 h; continua se a sessão SSH cair). Acompanhe com
+5. **Execução completa** (5 datasets, ~2,5 a 4 h; continua se a sessão SSH cair). Acompanhe com
    `tail -f logs/clef.log`. Se cair no meio, rodar o mesmo comando retoma do último checkpoint.
 
     ```bash
     MODEL=clef setsid nohup bash scripts/run_clef.sh > /dev/null 2>&1 &
     ```
 
-10. **Trazer os resultados.** Versione a pasta e as linhas novas do `summary.csv` e mande para o GitHub. Na máquina
+6. **Trazer os resultados.** Versione a pasta e as linhas novas do `summary.csv` e mande para o GitHub. Na máquina
     local, `git pull` e `make` no paper atualizam a Tabela III.
 
     ```bash
@@ -247,26 +225,25 @@ as flags dos cards, roda os 5 datasets e para os servidores no fim.
   checkpoint FP8: o vLLM lê os pesos em bf16 (54 GB) e quantiza ao carregar. Não testamos se isso cabe em 48 GB.
 - Uma leitura por pergunta (sem o "read twice", que custa ~3,3× o tempo). Licença dos pesos: CC BY-NC 4.0.
 
-Passo a passo, com o env `envs/jev` e os dados já prontos (passos 1 a 7 do Clef acima):
+Passo a passo, na mesma pasta do Clef, com `CUDA_VISIBLE_DEVICES` definida e o `setup.sh` já rodado (passos 1 a 3 do
+Clef acima):
 
 1. **GPU.** O FP8 do vLLM precisa de uma placa Ampere ou mais nova (A6000, A40, L40S, RTX 6000 Ada). Numa Turing
    (Quadro RTX 8000) não roda.
 
-2. **Env `envs/openjev` com o vLLM**, separado do `envs/jev` (o vLLM traz o próprio torch). Versões travadas como no card:
+2. **Env `envs/openjev` com o vLLM**, separado do `envs/jev` (o vLLM traz o próprio torch), com as versões travadas
+   como no card. Rodar o `setup.sh` de novo pula o que já está pronto:
 
     ```bash
-    ~/miniconda3/bin/conda create -y -p envs/openjev --override-channels -c conda-forge python=3.12 gcc gxx
-    ```
-
-    ```bash
-    envs/openjev/bin/python -m pip install "vllm==0.29.0" "openai==3.16.2" "httpx==0.28.1" "transformers==5.17.0" "zstandard==0.25.0"
+    bash scripts/setup.sh openjev
     ```
 
     Se o vLLM não instalar ou não achar a GPU (driver antigo), o card usou o container oficial
     `vllm/vllm-openai:v0.29.0`.
 
 3. **Teste curto** (20 claims do SciFact). A 1ª vez baixa ~29 GB para `hf-cache/` (ou `JEV_HF_HOME`); o vLLM leva
-   alguns minutos para subir. Com mais de uma GPU, ponha `CUDA_VISIBLE_DEVICES=<n>` na frente.
+   alguns minutos para subir. O vLLM e o helper sobem em portas livres escolhidas na hora (no servidor compartilhado,
+   a 8000 e a 3000 podem ser de outra pessoa); para fixar, use `VLLM_PORT` e `HELPER_PORT`.
 
     ```bash
     LIMIT=20 DATASETS=scifact bash scripts/run_openjev_27b.sh
@@ -288,6 +265,13 @@ Passo a passo, com o env `envs/jev` e os dados já prontos (passos 1 a 7 do Clef
 
     ```bash
     git add results/openjev results/summary.csv && git commit -m "Publica os resultados do OpenJev (27B, FP8, 5 datasets)" && git push
+    ```
+
+6. **Liberar o HD.** Depois do push, apagar a pasta do projeto apaga tudo: envs, Miniconda, pesos e caches. Antes,
+   confira que nenhum processo seu ainda está rodando (`pgrep -af "main.py|vllm"`).
+
+    ```bash
+    cd .. && rm -rf jev-fact-checking
     ```
 
 ### Modelos (`MODELS` em `main.py`)

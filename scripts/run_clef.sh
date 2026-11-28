@@ -18,7 +18,8 @@
 set -u
 cd "$(dirname "$0")/.."
 source scripts/env.sh   # tudo dentro do projeto: envs/, hf-cache/, .cache/
-PY=${PY:-"$(jev_env jev)/bin/python"}
+jev_require_gpu || exit 1
+if [ -z "${PY:-}" ]; then PY="$(jev_env jev)/bin/python" || exit 1; fi
 MODEL=${MODEL:-clef-flash}
 QUANT=${QUANT-8bit}
 DATASETS=${DATASETS:-"averitec scifact liar climatefever fever"}
