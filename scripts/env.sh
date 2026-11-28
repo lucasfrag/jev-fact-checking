@@ -16,7 +16,7 @@ export TRITON_CACHE_DIR="$JEV_ROOT/.cache/triton"
 export CUDA_CACHE_PATH="$JEV_ROOT/.cache/nv"        # cache de JIT do driver CUDA (padrão: ~/.nv)
 export TORCHINDUCTOR_CACHE_DIR="$JEV_ROOT/.cache/torchinductor"
 export VLLM_CACHE_ROOT="$JEV_ROOT/.cache/vllm" VLLM_CONFIG_ROOT="$JEV_ROOT/.cache/vllm-config"
-export FLASHINFER_WORKSPACE_BASE="$JEV_ROOT/.cache"
+export FLASHINFER_WORKSPACE_BASE="$JEV_ROOT"           # o FlashInfer acrescenta .cache/flashinfer
 export VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1         # o vLLM não grava estatísticas de uso em ~/.config
 export PIP_CACHE_DIR="$JEV_ROOT/.cache/pip"
 export CONDA_REGISTER_ENVS=false                    # o conda não anota os envs em ~/.conda/environments.txt

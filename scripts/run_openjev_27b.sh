@@ -79,7 +79,9 @@ wait_up() {   # url, pid, nome
 }
 
 say "subindo o vLLM (porta $VLLM_PORT); log em logs/openjev-vllm.log"
-"$VLLM_ENV/bin/vllm" serve "$WDIR" --host 127.0.0.1 --served-model-name qwen --port "$VLLM_PORT" \
+# Sampler do PyTorch em vez do FlashInfer: o do FlashInfer é compilado na hora com o nvcc do sistema, e um nvcc antigo
+# (ex.: /usr/bin/nvcc do servidor do lab) falha com "Unknown option '--compress-mode=size'".
+VLLM_USE_FLASHINFER_SAMPLER=${VLLM_USE_FLASHINFER_SAMPLER:-0} "$VLLM_ENV/bin/vllm" serve "$WDIR" --host 127.0.0.1 --served-model-name qwen --port "$VLLM_PORT" \
   --enable-prefix-caching --max-model-len 16384 --gpu-memory-utilization 0.90 --limit-mm-per-prompt '{"image":1}' \
   --trust-remote-code --max-logprobs 64 --gdn-prefill-backend triton "${VLLM_EXTRA[@]}" > logs/openjev-vllm.log 2>&1 &
 PIDS+=($!)
