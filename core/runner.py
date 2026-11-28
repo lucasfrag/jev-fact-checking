@@ -102,7 +102,8 @@ def run_dataset(backend, model_tag: str, model_cfg: dict, dataset: str, split: O
     with open(os.path.join(out_dir, "metrics.json"), "w", encoding="utf-8") as f:
         json.dump(metrics, f, indent=2, ensure_ascii=False)
 
-    _append_summary(results_dir, metrics)
+    if not model_tag.startswith("mock"):   # o mock é só teste do pipeline (results/mock fica fora do git)
+        _append_summary(results_dir, metrics)
     print(f"   acc={metrics['accuracy']:.4f} macro_f1={metrics['macro_f1']:.4f} "
           f"inválidos={metrics['invalid']} faltando={missing}", flush=True)
     return metrics
