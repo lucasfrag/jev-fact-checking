@@ -1,334 +1,374 @@
-# Fact-checking com evidência original: System One × LLMs
+# System One Models vs. LLMs for Fact-Checking with Original Evidence
 
-Este projeto avalia modelos na **etapa de veredito** do fact-checking. Cada modelo recebe o **claim e a evidência
-original do dataset** (sem retrieval) e escolhe um dos **rótulos oficiais do dataset**, com as definições tiradas dos
-artigos e guias de anotação. Assim, o que se mede é só a capacidade de julgar a evidência.
+This repository evaluates models on the **verdict step** of fact-checking. Each model receives a claim together with
+the **original evidence released with the dataset** (no retrieval of our own) and must choose one of the
+**dataset's own labels**, each given with its official definition and annotation rules.
 
-Comparamos três famílias de modelos em cinco datasets (AVeriTeC, FEVER, LIAR-PLUS, SciFact e Climate-FEVER):
+We compare three families of models on five datasets (AVeriTeC, FEVER, LIAR-PLUS, SciFact, and Climate-FEVER):
 
-- **System One**: respondem uma pergunta de múltipla escolha num único passo, sem gerar texto. Jev (API), Laya, Lev,
-  Clef, Open-Jev-9B e OpenJev.
-- **LLMs abertos** de 4 a 8B: Llama 3.1, Qwen3, Gemma 4, Gemma 3, DeepSeek-R1-Distill e Mistral.
-- **LLMs proprietários** da OpenAI: GPT-4o-mini, GPT-5-mini e GPT-6 Luna.
+- **System One models**, which answer a structured choice question in a single forward pass, without generating
+  text: Jev (API), Laya, Lev, Clef-Flash, Clef-27B, Open-Jev-9B, and OpenJev-27B.
+- **Open LLMs** with 4–8B parameters: Llama-3.1, Qwen3, Gemma-4, Gemma-3, DeepSeek-R1-Distill, and Mistral.
+- **Proprietary LLMs** from OpenAI: GPT-4o-mini, GPT-5-mini, and GPT-6 Luna.
 
-Os resultados alimentam o artigo, no repositório
-[jev-fact-checking-paper](https://github.com/lucasfrag/jev-fact-checking-paper).
+## Contents
 
-## Sumário
+1. [Requirements](#requirements)
+2. [How to run](#how-to-run)
+3. [Results](#results)
+4. [Datasets](#datasets)
+5. [Prompts](#prompts)
+6. [Repository structure](#repository-structure)
 
-1. [Resultados](#resultados)
-2. [Passo a passo: do zero até o primeiro resultado](#passo-a-passo-do-zero-até-o-primeiro-resultado)
-3. [Como rodar cada modelo](#como-rodar-cada-modelo)
-4. [Rodar num servidor compartilhado](#rodar-num-servidor-compartilhado)
-5. [Opções do `main.py`](#opções-do-mainpy)
-6. [Onde fica cada coisa](#onde-fica-cada-coisa)
-7. [Tabelas do notebook e do artigo](#tabelas-do-notebook-e-do-artigo)
-8. [Documentação detalhada](#documentação-detalhada)
+## Requirements
 
-## Resultados
+- **Linux** (or WSL2) with `git` and `curl`. Python and conda are **not** needed: the setup script installs its own
+  Miniconda inside the project folder.
+- **NVIDIA GPU** with a working driver (`nvidia-smi`): 16 GB for models up to 9B, 48 GB (Ampere or newer) for the
+  27B models. See the [table of models](#3-running-experiments).
+- **Disk**: about 8 GB for the environment, plus the weights of the models you run (19–55 GB each).
+- For the API models: a TypeSafe key (Jev) and/or an OpenAI key (GPT).
+- For Llama, Gemma, and Mistral: a Hugging Face account that has accepted the model licenses.
 
-Os resultados completos ficam versionados em [`results/`](results/), sempre sobre o dataset inteiro (13.516 claims
-por modelo). As tabelas estão no notebook [`resultados.ipynb`](resultados.ipynb), salvo já executado, então elas
-aparecem direto no GitHub.
+Everything (Miniconda, Python environments, model weights, and caches) stays **inside the project folder**, so it can
+run on a shared server and be removed by deleting the folder.
 
-| Família | Modelos | Situação |
-|---|---|---|
-| System One | Jev (`jev-1.14.0`), Laya (`laya-multilingual`), Lev, Clef-Flash (9B, 8-bit), Open-Jev-9B (8-bit) | ✅ completos |
-| System One | Clef (27B, 8-bit), OpenJev (27B, FP8) | ✅ completos (servidor do laboratório) |
-| LLMs abertos (8-bit) | Llama-3.1-8B, Qwen3-8B, Gemma-4-E4B, Gemma-3-4B, DeepSeek-R1-Distill-Llama-8B, Mistral-7B-v0.3 | ✅ completos |
-| LLMs proprietários | GPT-6 Luna, GPT-5-mini, GPT-4o-mini | ✅ completos |
+## How to run
 
-## Passo a passo: do zero até o primeiro resultado
-
-**Tudo fica dentro da pasta do projeto**: o Miniconda, os ambientes Python, os pesos dos modelos e os caches. Nada vai
-para o seu home. No fim, apagar a pasta apaga tudo.
-
-### Requisitos
-
-- **Linux ou WSL2** com `git` e `curl`.
-- **GPU NVIDIA** com o driver instalado (o comando `nvidia-smi` deve funcionar). Memória necessária por modelo
-  [na tabela abaixo](#como-rodar-cada-modelo): 16 GB bastam para os modelos de até 9B; os de 27B precisam de 48 GB.
-- **Espaço em disco**: ~8 GB para o ambiente, mais os pesos dos modelos que for rodar.
-- Para os modelos por API: uma chave do TypeSafe (Jev) e/ou da OpenAI (GPT).
-
-### 1. Baixar o projeto
-
-O repositório é privado. O GitHub não aceita a senha da conta no `git`: em `Password`, cole um **token**.
-
-<details>
-<summary>Como criar o token</summary>
-
-1. No GitHub: **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
-2. **Expiration**: o tempo que for usar (ex.: 30 dias).
-3. **Repository access**: *Only select repositories* → `lucasfrag/jev-fact-checking`.
-4. **Permissions**: em **Contents**, escolha *Read and write* (o "write" é para enviar os resultados). Se a tela tiver
-   um botão *+ Add permissions*, é por ele que se adiciona o **Contents**.
-5. Gere e copie o token (`github_pat_...`); ele só aparece uma vez.
-
-Alternativa: um token *classic* só com o escopo `repo` (vale para todos os seus repositórios; dê validade curta).
-</details>
+### 1) Clone the repository
 
 ```bash
-git -c credential.helper='cache --timeout=43200' clone https://github.com/lucasfrag/jev-fact-checking.git && cd jev-fact-checking
+git clone https://github.com/lucasfrag/jev-fact-checking.git
+cd jev-fact-checking
 ```
 
-Para o `git push` não pedir o token de novo nas próximas 12 h (só na memória, nada gravado em disco):
+### 2) Configure the environment
+
+On a machine with several GPUs, choose yours first (the scripts refuse to run otherwise). Repeat this in every new
+terminal:
 
 ```bash
-git config credential.helper 'cache --timeout=43200'
+export CUDA_VISIBLE_DEVICES=0
 ```
 
-Seu nome e e-mail nos commits deste repositório:
-
-```bash
-git config user.name "Seu Nome" && git config user.email "voce@exemplo.com"
-```
-
-> Evite pôr o token na URL ou usar `credential.helper store`: os dois gravam o token em texto puro.
-
-### 2. Escolher a GPU
-
-Veja as placas e a **CUDA Version** do driver (no canto de cima, à direita):
-
-```bash
-nvidia-smi
-```
-
-Se a máquina tiver mais de uma GPU, escolha a sua. Os scripts se recusam a rodar sem isso, para não ocupar a GPU de
-outra pessoa. **Repita em cada sessão de terminal nova** (o número é o da sua placa no `nvidia-smi`):
-
-```bash
-export CUDA_VISIBLE_DEVICES=4
-```
-
-### 3. Instalar
-
-O `setup.sh` instala o Miniconda e o ambiente `envs/jev` (Python 3.12, PyTorch e dependências), baixa os datasets e
-confere que são idênticos aos usados nos experimentos. Leva alguns minutos. Escolha o `TORCH_CUDA` pela CUDA Version
-do passo 2:
-
-| CUDA Version no `nvidia-smi` | `TORCH_CUDA` |
-|---|---|
-| 13.0 ou mais | `cu130` (padrão) |
-| 12.8 ou 12.9 | `cu128` |
-| 12.6 ou 12.7 | `cu126` |
+Install the environment and download the datasets. Pick `TORCH_CUDA` from the CUDA version shown by `nvidia-smi`:
+`cu130` for 13.0 or newer (default), `cu128` for 12.8–12.9, `cu126` for 12.6–12.7.
 
 ```bash
 TORCH_CUDA=cu130 bash scripts/setup.sh
 ```
 
-Para o OpenJev (27B), acrescente `openjev` no fim: `TORCH_CUDA=cu130 bash scripts/setup.sh openjev`. Isso cria também
-o ambiente do vLLM. Rodar o `setup.sh` de novo pula o que já está pronto.
+It ends with `dados idênticos (md5 OK)` (the datasets match the ones we used) and the name of your GPU. To run
+OpenJev-27B, also create its vLLM environment with `TORCH_CUDA=cu130 bash scripts/setup.sh openjev`.
 
-No fim ele deve mostrar `dados idênticos (md5 OK)` e a sua GPU, com `bf16=True`.
+If you will run API or gated models, set the keys and log in to Hugging Face:
 
-### 4. Testar
+```bash
+export TYPESAFE_API_KEY=...   # Jev
+export OPENAI_API_KEY=...     # GPT models
+HF_HOME=hf-cache envs/jev/bin/hf auth login
+```
 
-O modelo `mock` responde rótulos aleatórios e não usa GPU. Serve para conferir que tudo funciona:
+Check that everything works with the `mock` model (random labels, no GPU):
 
 ```bash
 bash scripts/run.sh --model mock --datasets scifact --limit 20
 ```
 
-Deve terminar com uma tabela "Resumo" (a acurácia não importa: os rótulos são aleatórios).
+### 3) Running experiments
 
-### 5. Rodar um modelo
+Each command runs one model on the five datasets:
 
-Um teste curto com um modelo de verdade (20 claims do SciFact; na 1ª vez baixa ~19 GB de pesos):
+| Model | Command | GPU memory | Time |
+|---|---|---|---|
+| Clef-Flash (9B, 8-bit) | `bash scripts/run_clef.sh` | ~11 GB | ~1 h |
+| Clef-27B (8-bit) | `MODEL=clef bash scripts/run_clef.sh` | ~31 GB | ~2 h |
+| Open-Jev-9B (8-bit) | `bash scripts/run_open_jev_9b.sh` | ~9 GB | ~2 h |
+| OpenJev-27B (FP8, vLLM) | `bash scripts/run_openjev_27b.sh` | 90% of a 48 GB GPU | ~1.5 h |
+| Open LLMs (8-bit) | `bash scripts/run.sh --model qwen3-8b --quantization 8bit` | ~10 GB | several hours |
+| Jev (API) | `bash scripts/run.sh --model jev` | – | – |
+| GPT (API) | `bash scripts/run.sh --model gpt-5-mini` | – | – |
 
-```bash
-LIMIT=20 DATASETS=scifact bash scripts/run_open_jev_9b.sh
-```
+- **Other models:** replace `qwen3-8b` with `llama3.1-8b`, `gemma4-e4b`, `gemma3-4b`, `deepseek-r1-8b`, or
+  `mistral-7b`, and `gpt-5-mini` with `gpt-4o-mini` or `chatgpt` (GPT-6 Luna). `bash scripts/run.sh --list` shows all
+  models. Laya and Lev need extra packages; see [docs/modelos.md](docs/modelos.md).
+- **Quick test:** prefix any command with `LIMIT=20 DATASETS=scifact`.
+- **Long runs:** run in the background with `nohup <command> > /dev/null 2>&1 &` and follow the log in `logs/`. If a
+  run stops, run the same command again: it resumes from the last saved claim.
+- **Options:** `scripts/run.sh` passes its arguments to `main.py`, e.g. `--datasets liar scifact`, `--limit N`,
+  `--no-metadata`, `--output-format label_only`, `--overwrite` (see `bash scripts/run.sh --help`).
 
-Se terminar com `=== CONCLUÍDO`, rode o modelo em todos os datasets. Com `nohup ... &`, a execução continua mesmo se
-você fechar o terminal ou cair a conexão SSH:
+When you are done, delete the project folder to free the disk.
 
-```bash
-nohup bash scripts/run_open_jev_9b.sh > /dev/null 2>&1 &
-```
+## Results
 
-Para conferir se está rodando: `pgrep -af "scripts/run_|main.py"`. Rode o comando **uma vez só**: duas cópias ao mesmo
-tempo disputam a GPU e falham.
+Each run writes to `results/<model>/<dataset>/<split>/`:
 
-Acompanhe pelo log (`Ctrl+C` só para de mostrar; a execução continua):
+- `predictions.jsonl`: one line per claim with the gold label, the predicted label, and the model's answer;
+- `metrics.json`: accuracy, macro-F1, per-class F1, and confusion matrix;
+- `prompt_example.txt`: the first prompt of the run.
 
-```bash
-tail -f logs/open-jev.log
-```
+`results/summary.csv` gets one line per run. The notebook [`resultados.ipynb`](resultados.ipynb) builds all tables from
+the predictions (it is saved already executed, so it renders on GitHub).
 
-Se cair no meio, **rode o mesmo comando de novo**: ele retoma do último ponto salvo. Os comandos de cada modelo estão
-na [próxima seção](#como-rodar-cada-modelo).
+**Main results:** accuracy / macro-F1 (%) on the full split of each dataset (13,516 claims per model). Best value of
+each column in bold.
 
-### 6. Ver os resultados
+| Model | AVeriTeC | FEVER | LIAR-PLUS | SciFact | Climate-FEVER |
+|---|---:|---:|---:|---:|---:|
+| ***System One models*** | | | | | |
+| Jev | 80.6 / 63.2 | **84.6** / **84.4** | 48.6 / **48.0** | 83.7 / 83.4 | 58.3 / **55.5** |
+| Laya (multilingual) | 13.8 / 14.9 | 41.1 / 38.6 | 17.5 / 15.2 | 25.3 / 18.8 | 27.8 / 21.6 |
+| Lev | 76.8 / 61.1 | 81.3 / 80.9 | 40.5 / 40.2 | 83.3 / 83.1 | 57.9 / 53.8 |
+| Clef-Flash | 78.4 / 62.7 | 78.8 / 78.1 | 41.0 / 37.5 | 81.0 / 80.3 | 56.4 / 52.0 |
+| Clef-27B | 80.6 / **68.7** | 81.0 / 80.3 | 46.0 / 43.8 | 82.0 / 81.0 | **61.4** / 55.0 |
+| Open-Jev-9B | 67.6 / 58.2 | 80.4 / 80.2 | 40.1 / 36.9 | 79.0 / 77.3 | 59.4 / 54.0 |
+| OpenJev-27B | **85.4** / 67.4 | 82.4 / 81.6 | 49.2 / 46.4 | **85.0** / **84.2** | 58.4 / 49.9 |
+| ***Open LLMs (4–8B, 8-bit)*** | | | | | |
+| Llama-3.1-8B | 64.0 / 54.8 | 73.5 / 73.1 | 34.6 / 31.6 | 72.0 / 70.2 | 42.4 / 40.9 |
+| Qwen3-8B | 75.4 / 59.5 | 79.9 / 79.3 | 35.0 / 33.2 | 75.3 / 73.7 | 55.0 / 51.7 |
+| Gemma-4-E4B | 66.2 / 50.1 | 80.5 / 80.2 | 42.8 / 37.6 | 84.7 / 83.3 | 59.2 / 52.1 |
+| Gemma-3-4B | 52.4 / 43.3 | 67.1 / 66.0 | 32.4 / 27.4 | 54.3 / 47.4 | 52.0 / 46.5 |
+| DeepSeek-R1-8B | 60.4 / 46.8 | 63.1 / 61.4 | 34.4 / 32.8 | 51.0 / 41.8 | 51.3 / 47.9 |
+| Mistral-7B | 69.0 / 54.4 | 71.0 / 70.1 | 41.9 / 37.0 | 63.7 / 59.1 | 43.3 / 34.4 |
+| ***Proprietary LLMs (API)*** | | | | | |
+| GPT-6 Luna | 55.4 / 49.2 | 81.8 / 81.8 | **49.7** / 45.6 | 82.7 / 82.2 | 47.6 / 40.2 |
+| GPT-5-mini | 77.2 / 64.3 | 83.2 / 82.9 | 47.8 / 43.2 | 81.3 / 80.9 | 57.3 / 52.6 |
+| GPT-4o-mini | 78.0 / 66.2 | 81.5 / 80.9 | 45.5 / 44.2 | 82.3 / 81.5 | 56.2 / 52.9 |
 
-Cada execução grava em `results/<modelo>/<dataset>/<split>/`:
+## Datasets
 
-- `predictions.jsonl`: uma linha por claim, com o rótulo correto, o previsto e a resposta do modelo;
-- `metrics.json`: acurácia, macro-F1, F1 por classe, matriz de confusão e uso de tokens;
-- `prompt_example.txt`: um exemplo do prompt usado.
+The models receive only the evidence released with each dataset. We evaluate the test split when its labels are
+public, and the dev split otherwise (AVeriTeC and SciFact).
 
-O `results/summary.csv` ganha uma linha por execução. Testes com `--limit` vão para pastas `_n<N>` (ex.: `dev_n20`) e
-não entram no git.
+| Dataset | Split | Claims | Evidence given to the model | Labels |
+|---|---|---:|---|---|
+| AVeriTeC | dev | 500 | Question–answer pairs written by the annotators | `Supported`, `Refuted`, `Not Enough Evidence`, `Conflicting Evidence/Cherrypicking` |
+| FEVER | test | 9,908 | Wikipedia sentences (gold; retrieved for NOT ENOUGH INFO) | `SUPPORTS`, `REFUTES`, `NOT ENOUGH INFO` |
+| LIAR-PLUS | test | 1,273 | Justification extracted from the PolitiFact report | `TRUE`, `MOSTLY TRUE`, `HALF TRUE`, `MOSTLY FALSE`, `FALSE`, `PANTS ON FIRE` |
+| SciFact | dev | 300 | Abstracts cited by the claim | `SUPPORTS`, `REFUTES`, `NOINFO` |
+| Climate-FEVER | test | 1,535 | 5 Wikipedia sentences chosen by the dataset authors | `SUPPORTS`, `REFUTES`, `NOT_ENOUGH_INFO`, `DISPUTED` |
 
-### 7. Enviar os resultados e liberar o disco
+<details>
+<summary><b>AVeriTeC</b>: labels and rules</summary>
 
-Versione a pasta do modelo e o `summary.csv` (troque `open-jev-9b-8bit` pela pasta do seu modelo):
+Source: Annotation guidelines, Appendix J of [Schlichtkrull et al., 2023](https://arxiv.org/abs/2305.13117).
 
-```bash
-git add results/open-jev-9b-8bit results/summary.csv && git commit -m "Resultados do Open-Jev-9B" && git pull --rebase && git push
-```
+**Task:** Determine the veracity of a real-world claim using the question-answer evidence collected from the web. Assume that everything reported in the evidence is accurate.
 
-Quando terminar tudo, confira que nada seu está rodando (a resposta deve vir vazia) e apague a pasta:
-
-```bash
-pgrep -af "main.py|vllm"
-```
-
-```bash
-cd .. && rm -rf jev-fact-checking
-```
-
-Se criou um token só para isso, revogue-o no GitHub.
-
-## Como rodar cada modelo
-
-Todos os comandos rodam de dentro da pasta do projeto. Os scripts `run_*.sh` têm retomada, novas tentativas e log em
-`logs/`; aceitam `LIMIT=20 DATASETS=scifact` na frente para um teste curto. Para rodar em segundo plano, use
-`nohup <comando> > /dev/null 2>&1 &`, como no passo 5.
-
-| Modelo | Comando | GPU | Pesos | Tempo (5 datasets) |
-|---|---|---|---|---|
-| Clef-Flash (9B) | `bash scripts/run_clef.sh` | ~11 GB | 19 GB | ~1 h¹ |
-| Clef (27B) | `MODEL=clef bash scripts/run_clef.sh` | ~31 GB (48 GB, Ampere+) | 55 GB | ~2 h² |
-| Open-Jev-9B | `bash scripts/run_open_jev_9b.sh` | ~8,4 GB | 19 GB | ~2 h¹ |
-| OpenJev (27B) | `bash scripts/run_openjev_27b.sh` | 90% de uma GPU de 48 GB, Ampere+ | 29 GB | ~1,5 h² |
-| LLMs abertos | `bash scripts/run.sh --model qwen3-8b --quantization 8bit` | ~10 GB | ~16 GB | várias horas |
-| Jev (API) | `bash scripts/run.sh --model jev` | — | — | — |
-| GPT (API) | `bash scripts/run.sh --model gpt-5-mini` | — | — | — |
-
-¹ medido numa RTX 5060 Ti de 16 GB. ² medido na GPU de 48 GB do servidor do laboratório.
-
-- **Logs**: `logs/clef.log` e `logs/<modelo>.log` (Clef), `logs/open-jev.log` (Open-Jev-9B), `logs/openjev.log` mais
-  `logs/openjev-vllm.log` e `logs/openjev-helper.log` (OpenJev).
-- **OpenJev** precisa do `setup.sh openjev` ([passo 3](#3-instalar)). Ele sobe um servidor vLLM e o helper oficial em
-  portas livres e os derruba no fim. Rode-o sozinho na GPU: o vLLM reserva 90% da memória.
-- **LLMs abertos**: troque `qwen3-8b` por `llama3.1-8b`, `gemma4-e4b`, `gemma3-4b`, `deepseek-r1-8b` ou `mistral-7b`.
-  Os experimentos usam `--quantization 8bit`. Llama, Gemma e Mistral exigem aceitar a licença na página do modelo no
-  Hugging Face e fazer login uma vez (o token fica em `hf-cache/`, dentro do projeto):
-
-    ```bash
-    HF_HOME=hf-cache envs/jev/bin/hf auth login
-    ```
-
-- **Modelos por API**: exporte a chave antes (`export TYPESAFE_API_KEY=...` para o Jev, `export OPENAI_API_KEY=...`
-  para os GPT). As APIs cobram por token: teste com `--limit 20` antes. Os outros GPT: `chatgpt` (GPT-6 Luna),
-  `gpt-4o-mini`, `gpt-5-nano`, `chatgpt-terra`.
-- **Laya, Lev e decider-2b** precisam de pacotes que o `setup.sh` não instala; ver [docs/modelos.md](docs/modelos.md).
-
-Lista completa de modelos e datasets:
-
-```bash
-bash scripts/run.sh --list
-```
-
-## Rodar num servidor compartilhado
-
-Resumo do que o projeto já faz por você e do que fica a seu cargo:
-
-- ✅ **Disco**: tudo fica dentro da pasta (inclusive Miniconda, pesos e caches). Clone dentro do HD que você vai usar.
-  Para pôr só os pesos em outro disco: `export JEV_HF_HOME=/outro/disco/hf-cache`.
-- ✅ **Portas**: o OpenJev usa portas livres escolhidas na hora, para não falar com o servidor de outra pessoa (para
-  fixar: `VLLM_PORT` e `HELPER_PORT`).
-- ✅ **Pacotes**: o Python do projeto ignora pacotes do seu `~/.local` (`PYTHONNOUSERSITE=1`).
-- ⚠️ **GPU**: defina `CUDA_VISIBLE_DEVICES` em toda sessão nova ([passo 2](#2-escolher-a-gpu)). Os scripts não
-  rodam sem ela quando há mais de uma GPU. O `python main.py` direto não confere isso: prefira `scripts/run.sh`.
-- ⚠️ **Uma coisa por vez na GPU**: os modelos de 27B não cabem juntos numa placa de 48 GB.
-- ⚠️ **Fim do trabalho**: envie os resultados, confira que nada está rodando e apague a pasta
-  ([passo 7](#7-enviar-os-resultados-e-liberar-o-disco)).
-
-## Opções do `main.py`
-
-O `scripts/run.sh` repassa todas as opções para o `main.py`, já com o ambiente do projeto.
-
-| Opção | O que faz |
+| Label | Definition |
 |---|---|
-| `--model <tag>` | modelo (lista com `--list`) |
-| `--datasets <nomes>` | `averitec`, `fever`, `liar`, `scifact`, `climatefever` (padrão: todos) |
-| `--limit N` | amostra aleatória fixa de N claims (`--seed`); todos os modelos veem os mesmos |
-| `--quantization 8bit\|4bit` | modelos locais quantizados; os resultados vão para `results/<modelo>-8bit/` |
-| `--batch-size N` | claims por lote na GPU (LLMs abertos) |
-| `--output-format label_only` | pede só o rótulo (o padrão pede justificativa + `Verdict:`) |
-| `--no-metadata` | tira speaker, data e contexto do prompt (AVeriTeC e LIAR) |
-| `--split <nome>` | mesmo split para todos os datasets (padrão: o de cada um) |
-| `--overwrite` | ignora as predições salvas e recomeça |
-| `--show-prompt` | mostra um prompt (ou a requisição do Jev) e sai |
+| `Supported` | The claim is supported by the arguments and evidence presented. |
+| `Refuted` | The claim is contradicted by the arguments and evidence presented. |
+| `Not Enough Evidence` | There is not enough evidence to support or refute the claim. The evidence either directly argues that appropriate evidence cannot be found, or leaves some aspect of the claim neither supported nor refuted. |
+| `Conflicting Evidence/Cherrypicking` | The claim is misleading due to conflicting evidence/cherry-picking, but not explicitly refuted. This includes cherry-picking, true-but-misleading claims (e.g. the claim "Alice has never lost an election" with evidence showing Alice has only ever run unopposed), as well as cases where conflicting or internally contradictory evidence can be found. Conflicting evidence may also be relevant if a situation has recently changed, and the claim fails to mention this. |
 
-Exemplos:
+**Annotation rules:**
+
+- Many fact-checking agencies mark claims as refuted (or similar) if supporting evidence does not exist, without giving any refuting evidence. Use Not Enough Evidence for this case.
+- In situations where evidence can be found that the claim is unlikely, even if the evidence is not conclusive, Refuted may be used; use your own judgment.
+
+</details>
+
+<details>
+<summary><b>FEVER</b>: labels and rules</summary>
+
+Source: Sec. 3.2 and Appendix A of [Thorne et al., 2018](https://arxiv.org/abs/1803.05355).
+
+**Task:** Classify whether the claim is supported or refuted by the evidence sentences extracted from Wikipedia, or whether there is not enough information to make a decision.
+
+| Label | Definition |
+|---|---|
+| `SUPPORTS` | The evidence directly states information that supports the claim, or information that is synonymous with information in the claim (possibly in conjunction with other evidence sentences). |
+| `REFUTES` | The evidence directly states information that refutes the claim: information that is antonymous with the claim, that refutes it through negation or quantification, or that is about a different entity where only one is permitted (e.g. place of birth can only be one place); possibly in conjunction with other evidence sentences. |
+| `NOT ENOUGH INFO` | The claim cannot be supported or refuted by the information given (e.g. because it is too general, or too specific). |
+
+**Annotation rules:**
+
+- Apply common-sense reasoning to the evidence, but avoid applying your own world knowledge: base your decision on the information presented in the evidence.
+- Ask yourself: if I was given only these sentences, do I have stronger reason to believe the claim is true (SUPPORTS) or stronger reason to believe the claim is false (REFUTES)?
+- Differences in verb tense that do not affect the meaning should be ignored.
+- If a claim tags something to a time period, treat it as such ("Neil Armstrong was an astronaut in 2013" can be refuted because he was dead at the time).
+- A list of films someone was in or jobs a person held is not necessarily exclusive.
+
+</details>
+
+<details>
+<summary><b>LIAR-PLUS</b>: labels and rules</summary>
+
+Source: [PolitiFact's Truth-O-Meter](https://www.politifact.com/article/2018/feb/12/principles-truth-o-meter-politifacts-methodology-i/), where the LIAR labels come from.
+
+**Task:** Rate the truthfulness of a statement made by a public figure, using PolitiFact's Truth-O-Meter, based on the evidence from the fact-checking report. The burden of proof is on the speaker.
+
+| Label | Definition |
+|---|---|
+| `TRUE` | The statement is accurate and there's nothing significant missing. |
+| `MOSTLY TRUE` | The statement is accurate but needs clarification or additional information. |
+| `HALF TRUE` | The statement is partially accurate but leaves out important details or takes things out of context. |
+| `MOSTLY FALSE` | The statement contains an element of truth but ignores critical facts that would give a different impression. |
+| `FALSE` | The statement is not accurate. |
+| `PANTS ON FIRE` | The statement is not accurate and makes a ridiculous claim. |
+
+</details>
+
+<details>
+<summary><b>SciFact</b>: labels and rules</summary>
+
+Source: [Evidence annotation instructions](https://scifact.s3-us-west-2.amazonaws.com/doc/evidence-annotation-instructions.pdf), Sec. 3.2–3.3 ([Wadden et al., 2020](https://arxiv.org/abs/2004.14974)).
+
+**Task:** Verify a scientific claim against the abstract(s) of the scientific article(s) cited for it. Decide whether the abstracts support the claim, refute (contradict) it, or provide no relevant evidence.
+
+| Label | Definition |
+|---|---|
+| `SUPPORTS` | You have more reason to believe the claim is true after reading the abstract(s): some set of sentences, taken together in the context of the abstract, provides reasonable support that the claim is true. |
+| `REFUTES` | You have more reason to believe the claim is false after reading the abstract(s): some set of sentences, taken together in the context of the abstract, contradicts the claim. |
+| `NOINFO` | The abstract(s) do not provide any relevant evidence to support or contradict the claim. |
+
+**Annotation rules:**
+
+- If the evidence supports a special case of the claim (or the exact claim), this counts as support ("smoking causes lung cancer in men" supports "smoking causes cancer").
+- If the evidence only supports a generalization of the claim or leaves conditions stated in the claim unsatisfied, ask: if the minimally re-written claim were true, would that make me more confident in the original claim? If not, choose NOINFO.
+- Withhold scientific skepticism: whether the methodology seems flawed should not affect your conclusion. Take the authors' words at face value.
+- Evidence may report new findings from the study or findings from previous work; both count.
+- Watch out for double and triple negatives (e.g. "We failed to conclude that aspirin cures headaches"). Acronyms and synonyms (e.g. HIV for human immunodeficiency virus) count as matches.
+
+</details>
+
+<details>
+<summary><b>Climate-FEVER</b>: labels and rules</summary>
+
+Source: Label aggregation rule, Appendix D of [Diggelmann et al., 2020](https://arxiv.org/abs/2012.00614).
+
+**Task:** Verify a real-world claim about climate change against the evidence sentences from Wikipedia. First judge each evidence sentence on its own (does it support the claim, refute it, or not give enough information to validate it?), then combine these judgments into the claim label below.
+
+| Label | Definition |
+|---|---|
+| `SUPPORTS` | At least one evidence sentence supports the claim and all the others do not give enough information (none refutes it). |
+| `REFUTES` | At least one evidence sentence refutes the claim and all the others do not give enough information (none supports it). |
+| `NOT_ENOUGH_INFO` | None of the evidence sentences supports or refutes the claim: all of them do not give enough information to validate it. |
+| `DISPUTED` | There is both supporting and refuting evidence for the claim among the evidence sentences. |
+
+**Annotation rules:**
+
+- Evidence that covers only some facets of the claim does not give enough information to validate it.
+
+</details>
+
+Data decisions (details in [docs/datasets.md](docs/datasets.md)):
+
+- **FEVER:** gold evidence from [`copenlu/fever_gold_evidence`](https://huggingface.co/datasets/copenlu/fever_gold_evidence);
+  FEVER has no gold evidence for `NOT ENOUGH INFO`, so those claims come with sentences retrieved by that dataset's
+  authors.
+- **LIAR-PLUS:** release v1 (the v2 justifications are misaligned with their claims), with sentences that contain
+  verdict words removed using the v2 word list. The speaker's credit history is not used, as it leaks the label.
+- **AVeriTeC:** the annotators' justification is never shown, as it states the verdict.
+- **SciFact:** the evidence is every cited abstract, also for `NOINFO`, so the input format does not reveal the label.
+
+`python download_data.py` downloads and normalizes the data (`scripts/setup.sh` already does it and checks the
+files against `benchmarks/data.md5`).
+
+## Prompts
+
+All models receive the same content for a claim; only the format changes:
+
+- **LLMs** receive a system message and a user message with, in this order: the task, the claim (with speaker, date,
+  and context when the dataset has them), the evidence, the definition of every label, the annotation rules, and the
+  answer format. They answer with a short justification and a line `Verdict: <label>`, which is parsed; an answer
+  with no recognizable label counts as an error.
+- **System One models** receive a structured *choice* question: the claim, its metadata, and the evidence form the
+  `state`; the task and rules are the `instructions`; each label is an option whose criterion is its official
+  definition. The prediction is the option with the highest probability.
+
+Example for an AVeriTeC claim (gold label: `Refuted`):
+
+<details>
+<summary>Prompt for the LLMs</summary>
+
+```text
+[system]
+You are an expert fact-checker. You assess the veracity of claims using only the evidence you are given, following the labeling guidelines exactly.
+
+[user]
+Task: Determine the veracity of a real-world claim using the question-answer evidence collected from the web. Assume that everything reported in the evidence is accurate.
+
+Claim: US President Trump canceled the Democrats’ HR6666 bill, known as the COVID-19 TRACE Act.
+Claim date: 1-9-2020
+
+Evidence (question-answer pairs):
+Q1: Is the TRACE Act still active?
+A1: Yes. The Bill was introduced on the 1st May 2020 and is active.
+
+Verdict labels:
+- Supported: The claim is supported by the arguments and evidence presented.
+- Refuted: The claim is contradicted by the arguments and evidence presented.
+- Not Enough Evidence: There is not enough evidence to support or refute the claim. The evidence either directly argues that appropriate evidence cannot be found, or leaves some aspect of the claim neither supported nor refuted.
+- Conflicting Evidence/Cherrypicking: The claim is misleading due to conflicting evidence/cherry-picking, but not explicitly refuted. This includes cherry-picking, true-but-misleading claims (e.g. the claim "Alice has never lost an election" with evidence showing Alice has only ever run unopposed), as well as cases where conflicting or internally contradictory evidence can be found. Conflicting evidence may also be relevant if a situation has recently changed, and the claim fails to mention this.
+
+Labeling guidelines:
+- Many fact-checking agencies mark claims as refuted (or similar) if supporting evidence does not exist, without giving any refuting evidence. Use Not Enough Evidence for this case.
+- In situations where evidence can be found that the claim is unlikely, even if the evidence is not conclusive, Refuted may be used; use your own judgment.
+
+Respond in exactly this format:
+Justification: <a brief explanation grounded in the evidence>
+Verdict: <one of: Supported | Refuted | Not Enough Evidence | Conflicting Evidence/Cherrypicking>
+```
+
+</details>
+
+<details>
+<summary>Request for the System One models</summary>
+
+```json
+{
+  "state": {
+    "claim": "US President Trump canceled the Democrats’ HR6666 bill, known as the COVID-19 TRACE Act.",
+    "claim_date": "1-9-2020",
+    "evidence": "Q1: Is the TRACE Act still active?\nA1: Yes. The Bill was introduced on the 1st May 2020 and is active."
+  },
+  "questions": {
+    "verdict": {
+      "type": "choice",
+      "instructions": {
+        "task": "Determine the veracity of a real-world claim using the question-answer evidence collected from the web. Assume that everything reported in the evidence is accurate.",
+        "question": "What is the verdict for `claim`, based only on `evidence`?",
+        "guidelines": [
+          "Many fact-checking agencies mark claims as refuted (or similar) if supporting evidence does not exist, without giving any refuting evidence. Use Not Enough Evidence for this case.",
+          "In situations where evidence can be found that the claim is unlikely, even if the evidence is not conclusive, Refuted may be used; use your own judgment.",
+          "Use only the information in `evidence` (and the claim's own details), not outside knowledge."
+        ]
+      },
+      "criteria": {
+        "Supported": "The claim is supported by the arguments and evidence presented.",
+        "Refuted": "The claim is contradicted by the arguments and evidence presented.",
+        "Not Enough Evidence": "There is not enough evidence to support or refute the claim. The evidence either directly argues that appropriate evidence cannot be found, or leaves some aspect of the claim neither supported nor refuted.",
+        "Conflicting Evidence/Cherrypicking": "The claim is misleading due to conflicting evidence/cherry-picking, but not explicitly refuted. This includes cherry-picking, true-but-misleading claims (e.g. the claim \"Alice has never lost an election\" with evidence showing Alice has only ever run unopposed), as well as cases where conflicting or internally contradictory evidence can be found. Conflicting evidence may also be relevant if a situation has recently changed, and the claim fails to mention this."
+      }
+    }
+  }
+}
+```
+
+</details>
+
+To print the prompt of any dataset, or the request sent to a System One model:
 
 ```bash
 bash scripts/run.sh --show-prompt --datasets liar
+bash scripts/run.sh --show-prompt --datasets liar --model jev
 ```
 
-```bash
-bash scripts/run.sh --model llama3.1-8b --quantization 8bit --datasets averitec scifact --limit 50
+The task, labels, and rules of each dataset are defined in `benchmarks/<dataset>/benchmark.py`; the prompt is built in
+`core/benchmark.py`.
+
+## Repository structure
+
 ```
-
-## Onde fica cada coisa
-
+main.py              entry point and model configuration
+download_data.py     downloads and normalizes the datasets
+core/                prompt building, model backends, answer parsing, metrics, evaluation loop
+benchmarks/          one module per dataset: labels, definitions, rules, download
+scripts/             setup.sh, run.sh, run_<model>.sh, export_latex.py (paper tables)
+results/             predictions and metrics of every run, summary.csv
+resultados.ipynb     results tables
+docs/                more details on models and datasets (in Portuguese)
 ```
-jev-fact-checking/
-├── main.py                 configuração dos modelos (MODELS) e ponto de entrada
-├── download_data.py        baixa e normaliza os datasets
-├── core/
-│   ├── benchmark.py        classe base dos datasets e montagem do prompt
-│   ├── models.py           backends: hf, openai, jev, laya, lev, decider, clef, open-jev, mock
-│   ├── parsing.py          extrai o rótulo da resposta
-│   ├── metrics.py          acurácia, macro-F1, F1 por classe, matriz de confusão
-│   └── runner.py           loop de avaliação com retomada
-├── benchmarks/<dataset>/   um módulo por dataset (rótulos, definições, regras, download)
-├── scripts/
-│   ├── setup.sh            instala tudo dentro da pasta
-│   ├── run.sh              roda o main.py com o ambiente do projeto
-│   ├── run_clef.sh, run_open_jev_9b.sh, run_openjev_27b.sh
-│   ├── env.sh              caminhos do projeto (usado pelos scripts)
-│   └── export_latex.py     gera as tabelas do artigo
-├── docs/                   documentação detalhada (modelos e datasets)
-├── results/                resultados versionados + summary.csv
-└── resultados.ipynb        tabelas de resultados
-```
-
-Criadas pelo `setup.sh` e pelas execuções (fora do git):
-
-| Pasta | O que tem |
-|---|---|
-| `envs/conda` | Miniconda do projeto |
-| `envs/jev`, `envs/openjev` | ambientes Python 3.12 (o `openjev` só para o OpenJev) |
-| `hf-cache/` | pesos do Hugging Face e o token do `hf auth login` |
-| `.cache/` | caches de Triton, CUDA, vLLM e torch.compile |
-| `benchmarks/*/data/` | datasets baixados |
-| `logs/` | logs dos scripts |
-
-Para rodar algo à mão com o Python do projeto, ponha o ambiente no `PATH` (o Triton precisa do `gcc` dele):
-
-```bash
-export PATH="$PWD/envs/jev/bin:$PATH"
-```
-
-## Tabelas do notebook e do artigo
-
-- **Notebook**: [`resultados.ipynb`](resultados.ipynb) monta uma tabela por dataset (acurácia, F1 macro e micro, `n`,
-  situação e respostas inválidas) e uma visão geral do F1 macro. Calcula tudo a partir dos `predictions.jsonl`, então
-  execuções em andamento aparecem como `parcial (feitos/total)`. Amostras com `--limit` ficam de fora
-  (`INCLUIR_AMOSTRAS = True` para incluí-las). O Jupyter não vem no `setup.sh`:
-  `envs/jev/bin/python -m pip install jupyter`.
-- **Artigo**: `scripts/export_latex.py` gera as tabelas LaTeX: uma dos modelos pagos (APIs: Jev e GPT,
-  `results_paid.tex`), uma dos abertos (`results_open.tex`) e a dos datasets. Execuções parciais saem com † e o n/N no
-  rodapé. As tabelas de F1 por classe continuam disponíveis com `--per-class`. No repositório do artigo (ao lado
-  deste, em `../jev-fact-checking-paper`), `make` regenera as tabelas e compila o PDF.
-
-## Documentação detalhada
-
-- [**docs/modelos.md**](docs/modelos.md): como cada modelo recebe a tarefa, configuração, quantização, memória,
-  contaminação dos dados de treino e problemas conhecidos.
-- [**docs/datasets.md**](docs/datasets.md): os cinco datasets, de onde vêm os rótulos e as definições, decisões sobre
-  os dados e como adicionar um dataset.
