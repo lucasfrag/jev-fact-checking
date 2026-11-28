@@ -34,7 +34,7 @@ aparecem direto no GitHub.
 | Família | Modelos | Situação |
 |---|---|---|
 | System One | Jev (`jev-1.14.0`), Laya (`laya-multilingual`), Lev, Clef-Flash (9B, 8-bit), Open-Jev-9B (8-bit) | ✅ completos |
-| System One | Clef (27B, 8-bit), OpenJev (27B, FP8) | ⏳ a rodar no servidor do laboratório |
+| System One | Clef (27B, 8-bit), OpenJev (27B, FP8) | ✅ completos (servidor do laboratório) |
 | LLMs abertos (8-bit) | Llama-3.1-8B, Qwen3-8B, Gemma-4-E4B, Gemma-3-4B, DeepSeek-R1-Distill-Llama-8B, Mistral-7B-v0.3 | ✅ completos |
 | LLMs proprietários | GPT-6 Luna, GPT-5-mini, GPT-4o-mini | ✅ completos |
 
@@ -201,7 +201,7 @@ Todos os comandos rodam de dentro da pasta do projeto. Os scripts `run_*.sh` tê
 | Clef-Flash (9B) | `bash scripts/run_clef.sh` | ~11 GB | 19 GB | ~1 h¹ |
 | Clef (27B) | `MODEL=clef bash scripts/run_clef.sh` | ~31 GB (48 GB, Ampere+) | 55 GB | ~2 h² |
 | Open-Jev-9B | `bash scripts/run_open_jev_9b.sh` | ~8,4 GB | 19 GB | ~2 h¹ |
-| OpenJev (27B) | `bash scripts/run_openjev_27b.sh` | 90% de uma GPU de 48 GB, Ampere+ | 29 GB | — |
+| OpenJev (27B) | `bash scripts/run_openjev_27b.sh` | 90% de uma GPU de 48 GB, Ampere+ | 29 GB | ~1,5 h² |
 | LLMs abertos | `bash scripts/run.sh --model qwen3-8b --quantization 8bit` | ~10 GB | ~16 GB | várias horas |
 | Jev (API) | `bash scripts/run.sh --model jev` | — | — | — |
 | GPT (API) | `bash scripts/run.sh --model gpt-5-mini` | — | — | — |
