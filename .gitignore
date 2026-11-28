@@ -11,3 +11,9 @@ benchmarks/*/data/
 # logs do scripts/run_local_overnight.sh
 logs/
 results_archive/
+
+# tudo o que é baixado ou gerado localmente fica dentro do projeto, fora do git (ver scripts/env.sh):
+# envs conda (envs/jev, envs/openjev), pesos do HF (hf-cache/) e caches de Triton/CUDA/vLLM/pip (.cache/)
+envs/
+hf-cache/
+.cache/

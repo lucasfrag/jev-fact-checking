@@ -9,14 +9,15 @@
 #   MODEL=openjev-1.1 bash scripts/run_openjev_27b.sh                        # OpenJev 1.1 (ver README: memória)
 #
 # Variáveis: MODEL (openjev = v1 no checkpoint FP8, padrão | openjev-1.1), DATASETS, LIMIT, CHUNK (64), MAX_TRIES (4),
-#   PY (env `jev`, roda o main.py), VLLM_ENV (env com o vLLM; padrão ~/miniconda3/envs/openjev), JEV_HF_HOME,
+#   PY (env envs/jev, roda o main.py), VLLM_ENV (env com o vLLM; padrão envs/openjev do projeto), JEV_HF_HOME,
 #   CUDA_VISIBLE_DEVICES, VLLM_PORT (8000), HELPER_PORT (3000; o main.py usa 3000), READY_TIMEOUT (s, 3600),
 #   MODEL_DIR (pasta com os pesos já baixados, em vez do cache do HF).
 set -u
 cd "$(dirname "$0")/.."
+source scripts/env.sh   # tudo dentro do projeto: envs/, hf-cache/, .cache/
 MODEL=${MODEL:-openjev}
-PY=${PY:-"$HOME/miniconda3/envs/jev/bin/python"}
-VLLM_ENV=${VLLM_ENV:-"$HOME/miniconda3/envs/openjev"}
+PY=${PY:-"$(jev_env jev)/bin/python"}
+VLLM_ENV=${VLLM_ENV:-"$(jev_env openjev)"}
 DATASETS=${DATASETS:-"averitec scifact liar climatefever fever"}
 LIMIT=${LIMIT:-}
 CHUNK=${CHUNK:-64}
@@ -24,7 +25,7 @@ MAX_TRIES=${MAX_TRIES:-4}
 VLLM_PORT=${VLLM_PORT:-8000}
 HELPER_PORT=${HELPER_PORT:-3000}
 READY_TIMEOUT=${READY_TIMEOUT:-3600}
-export HF_HOME=${JEV_HF_HOME:-"$HOME/hf-cache"} TOKENIZERS_PARALLELISM=false
+export TOKENIZERS_PARALLELISM=false
 export PATH="$VLLM_ENV/bin:$PATH"   # gcc/nvcc do env para o Triton/torch.compile do vLLM
 
 case "$MODEL" in

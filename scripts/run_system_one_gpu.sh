@@ -17,7 +17,7 @@ DATASETS=${DATASETS:-"averitec scifact liar climatefever"}
 MAX_TRIES=${MAX_TRIES:-8}
 CHUNK=${CHUNK:-64}
 if [ -n "${JEV_HF_HOME:-}" ]; then HF_HOME=$JEV_HF_HOME
-elif [ -d "$HOME/hf-cache/hub" ]; then HF_HOME="$HOME/hf-cache"
+elif [ -d "$PWD/hf-cache/hub" ]; then HF_HOME="$PWD/hf-cache"
 else HF_HOME="/mnt/d/Projetos WSL/hf-cache"; fi
 export HF_HOME HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-1} TOKENIZERS_PARALLELISM=false
 mkdir -p logs

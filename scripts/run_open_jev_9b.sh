@@ -6,22 +6,20 @@
 #   LIMIT=20 DATASETS=scifact bash scripts/run_open_jev_9b.sh            # teste curto
 #
 # Variáveis: QUANT (padrão 8bit: o Qwen3.5-9B tem 19 GB em bf16 e não cabe numa GPU de 16 GB; vazio = bf16, que é como
-#   o adapter foi treinado: precisa de >= 24 GB), DATASETS, PY (padrão: env conda `jev`, Python 3.12), MAX_TRIES (8),
+#   o adapter foi treinado: precisa de >= 24 GB), DATASETS, PY (padrão: env conda envs/jev do projeto, Python 3.12), MAX_TRIES (8),
 #   CHUNK (64), LIMIT, JEV_HF_HOME (cache do HF), CUDA_VISIBLE_DEVICES.
 # - Precisa do pacote `open-jev` (commit fixado, --no-deps) e do peft==0.19.1 no env (ver README).
-# - Os pesos (adapter + Qwen3.5-9B na revisão fixada) ficam no cache do HF; se já estiverem lá, roda offline.
+# - Os pesos (adapter + Qwen3.5-9B na revisão fixada) ficam em hf-cache/ (dentro do projeto); se já estiverem lá, roda offline.
 set -u
 cd "$(dirname "$0")/.."
-PY=${PY:-"$HOME/miniconda3/envs/jev/bin/python"}
+source scripts/env.sh   # tudo dentro do projeto: envs/, hf-cache/, .cache/
+PY=${PY:-"$(jev_env jev)/bin/python"}
 MODEL=open-jev-9b
 QUANT=${QUANT-8bit}
 DATASETS=${DATASETS:-"averitec scifact liar climatefever fever"}
 MAX_TRIES=${MAX_TRIES:-8}
 CHUNK=${CHUNK:-64}
 LIMIT=${LIMIT:-}
-if [ -n "${JEV_HF_HOME:-}" ]; then HF_HOME=$JEV_HF_HOME
-elif [ -d "$HOME/hf-cache/hub" ]; then HF_HOME="$HOME/hf-cache"
-else HF_HOME="$HOME/hf-cache"; fi
 complete() { [ -d "$1/snapshots" ] && ! ls "$1"/blobs/*.incomplete > /dev/null 2>&1; }
 if [ -z "${HF_HUB_OFFLINE:-}" ]; then
   if complete "$HF_HOME/hub/models--ZefanCai--Open-Jev-9B" && complete "$HF_HOME/hub/models--Qwen--Qwen3.5-9B"; then

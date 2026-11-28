@@ -14,6 +14,16 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+from pathlib import Path
+
+# Tudo dentro da pasta do projeto (como no scripts/env.sh): pesos do HF em hf-cache/ e caches de Triton/CUDA/vLLM em
+# .cache/, a menos que já venham definidos no ambiente. Precisa vir antes de qualquer import de torch/transformers.
+_ROOT = Path(__file__).resolve().parent
+for _var, _sub in {"HF_HOME": "hf-cache", "XDG_CACHE_HOME": ".cache", "TRITON_HOME": ".cache",
+                   "TRITON_CACHE_DIR": ".cache/triton", "CUDA_CACHE_PATH": ".cache/nv",
+                   "TORCHINDUCTOR_CACHE_DIR": ".cache/torchinductor"}.items():
+    os.environ.setdefault(_var, str(_ROOT / _sub))
 
 from benchmarks import REGISTRY, get_benchmark
 

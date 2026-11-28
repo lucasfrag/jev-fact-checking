@@ -11,7 +11,7 @@
 #
 # - laya-multilingual e não laya (inglês): o inglês lê só 512 tokens e corta a evidência (8 de 16 claims no SciFact
 #   num teste); o multilingual lê até 8.192 tokens (max_len=8192) e não corta nada nos nossos datasets.
-# - Revisão fixada dos checkpoints (LAYA_REVISION=reviewed); cache do HF em ext4 (~/hf-cache), offline.
+# - Revisão fixada dos checkpoints (LAYA_REVISION=reviewed); cache do HF em ext4 (hf-cache/ do projeto), offline.
 # - THREADS: threads de CPU do PyTorch; deixa núcleos livres para o job da GPU (que também usa CPU).
 # - Segfaults intermitentes ao iniciar o processo (nesta máquina): relança e retoma do último checkpoint.
 # - Travamento no kernel do WSL (processo em estado D, __vma_start_write): no 2026-11-18 o Laya na CPU travou assim
@@ -32,7 +32,7 @@ CHUNK=${CHUNK:-64}
 STALL_MIN=${STALL_MIN:-5}
 MAX_STUCK=${MAX_STUCK:-8}
 if [ -n "${JEV_HF_HOME:-}" ]; then HF_HOME=$JEV_HF_HOME
-elif [ -d "$HOME/hf-cache/hub" ]; then HF_HOME="$HOME/hf-cache"
+elif [ -d "$PWD/hf-cache/hub" ]; then HF_HOME="$PWD/hf-cache"
 else HF_HOME="/mnt/d/Projetos WSL/hf-cache"; fi
 export HF_HOME HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-1} LAYA_REVISION=${LAYA_REVISION:-reviewed} TOKENIZERS_PARALLELISM=false
 export OMP_NUM_THREADS=$THREADS MKL_NUM_THREADS=$THREADS

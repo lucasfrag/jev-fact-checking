@@ -8,26 +8,23 @@
 #   MODEL=clef QUANT= bash scripts/run_clef.sh                             # 27B em bf16: precisa de GPU >= 64 GB
 #
 # Variáveis: MODEL (padrão clef-flash = 9B), QUANT (padrão 8bit: o 9B tem 19 GB em bf16 e não cabe numa GPU de 16 GB;
-#   vazio = bf16), DATASETS (padrão: os 4 menores e depois o FEVER), PY (padrão: env conda `jev`, Python 3.12),
+#   vazio = bf16), DATASETS (padrão: os 4 menores e depois o FEVER), PY (padrão: env conda envs/jev do projeto, Python 3.12),
 #   MAX_TRIES (padrão 8), CHUNK (padrão 64), LIMIT (teste com amostra), JEV_HF_HOME (cache do HF),
 #   CUDA_VISIBLE_DEVICES (qual GPU usar, se houver mais de uma).
 # - Python 3.12, nunca o 3.13 (segfault aleatório no interpretador nesta máquina; ver README).
-# - Os pesos ficam em ~/hf-cache (ou JEV_HF_HOME). Se já estiverem lá, roda offline; senão, baixa na 1ª tentativa.
+# - Os pesos ficam em hf-cache/, dentro do projeto (ou JEV_HF_HOME). Se já estiverem lá, roda offline; senão, baixa na 1ª tentativa.
 # - Segfault/erro ao iniciar o CUDA: relança e retoma do último checkpoint. Erro sistemático: o backend para depois de
 #   3 erros sem nenhum acerto, e o script desiste depois de MAX_TRIES tentativas.
 set -u
 cd "$(dirname "$0")/.."
-PY=${PY:-"$HOME/miniconda3/envs/jev/bin/python"}
+source scripts/env.sh   # tudo dentro do projeto: envs/, hf-cache/, .cache/
+PY=${PY:-"$(jev_env jev)/bin/python"}
 MODEL=${MODEL:-clef-flash}
 QUANT=${QUANT-8bit}
 DATASETS=${DATASETS:-"averitec scifact liar climatefever fever"}
 MAX_TRIES=${MAX_TRIES:-8}
 CHUNK=${CHUNK:-64}
 LIMIT=${LIMIT:-}
-if [ -n "${JEV_HF_HOME:-}" ]; then HF_HOME=$JEV_HF_HOME
-elif [ -d "$HOME/hf-cache/hub" ]; then HF_HOME="$HOME/hf-cache"
-elif [ -d "/mnt/d/Projetos WSL/hf-cache/hub" ]; then HF_HOME="/mnt/d/Projetos WSL/hf-cache"
-else HF_HOME="$HOME/hf-cache"; fi
 # offline só se os pesos já estiverem completos no cache; senão (1ª vez, ex.: no servidor, ou download interrompido)
 # baixa/completa do HF
 if [ -z "${HF_HUB_OFFLINE:-}" ]; then

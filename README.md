@@ -50,30 +50,36 @@ O `download_data.py` baixa as fontes originais e gera exatamente os mesmos arqui
 git clone https://github.com/lucasfrag/jev-fact-checking.git && cd jev-fact-checking
 ```
 
+**Tudo fica dentro da pasta do projeto** (e fora do git): os envs conda em `envs/` (`envs/jev`, `envs/openjev`), os
+pesos do Hugging Face em `hf-cache/` e os caches de Triton, CUDA e vLLM em `.cache/`. Os `scripts/run_*.sh` (via
+`scripts/env.sh`) e o `main.py` já apontam para lá; para pôr os pesos em outro disco, use `JEV_HF_HOME=/caminho`. Rode
+os comandos abaixo de dentro da pasta do projeto. Fora dela ficam só o próprio Miniconda (`~/miniconda3`, com o cache
+de pacotes do conda) e o cache do pip.
+
 Use **Python 3.12**, num env do Miniconda (conda-forge). **Não use o Python 3.13**: nesta máquina ele dá segfault
 aleatório no próprio interpretador (ver Laya, abaixo). O `gcc` do conda-forge é para o Triton, que compila os kernels
 do Qwen3.5 (flash-linear-attention) e não acha compilador num WSL recém-instalado.
 
 ```bash
-~/miniconda3/bin/conda create -y -n jev --override-channels -c conda-forge python=3.12 gcc gxx
+~/miniconda3/bin/conda create -y -p envs/jev --override-channels -c conda-forge python=3.12 gcc gxx
 ```
 
 ```bash
-~/miniconda3/envs/jev/bin/python -m pip install --index-url https://download.pytorch.org/whl/cu130 "torch==2.11.0" "torchvision==0.26.0"
+envs/jev/bin/python -m pip install --index-url https://download.pytorch.org/whl/cu130 "torch==2.11.0" "torchvision==0.26.0"
 ```
 
 ```bash
-~/miniconda3/envs/jev/bin/python -m pip install "transformers==5.14.1" "accelerate==1.15.0" "bitsandbytes==0.49.2" "huggingface-hub==1.33.0" safetensors "openai>=1.40" flash-linear-attention pillow
+envs/jev/bin/python -m pip install "transformers==5.14.1" "accelerate==1.15.0" "bitsandbytes==0.49.2" "huggingface-hub==1.33.0" safetensors "openai>=1.40" flash-linear-attention pillow
 ```
 
 Para o Open-Jev-9B: o `peft` e o carregador oficial num commit fixado. O `--no-deps` é de propósito: o pacote pede
 transformers 5.10.2, e o resto do projeto usa o 5.14.1 (o Open-Jev funciona com ele).
 
 ```bash
-~/miniconda3/envs/jev/bin/python -m pip install "peft==0.19.1" && ~/miniconda3/envs/jev/bin/python -m pip install --no-deps "open-jev @ git+https://github.com/Zefan-Cai/Open-Jev@bd4118882f733574a3250a4b65fe4d884130c08b"
+envs/jev/bin/python -m pip install "peft==0.19.1" && envs/jev/bin/python -m pip install --no-deps "open-jev @ git+https://github.com/Zefan-Cai/Open-Jev@bd4118882f733574a3250a4b65fe4d884130c08b"
 ```
 
-Para rodar à mão, ative o env (`conda activate jev`) ou ponha `~/miniconda3/envs/jev/bin` no `PATH`. Sem isso, o
+Para rodar à mão, ative o env (`conda activate ./envs/jev`) ou ponha `envs/jev/bin` no `PATH`. Sem isso, o
 Triton não acha o `gcc`, e o flash-linear-attention cai para a CPU. Os scripts já fazem isso sozinhos.
 
 Ou, num ambiente que já tenha o torch:
@@ -166,44 +172,44 @@ O Clef de 27B roda em 8-bit (~31 GB de pesos) numa GPU de 48 GB. Passo a passo n
     ```
 
 2. **Miniconda** (se ainda não tiver). O Python da base do Miniconda é 3.13, mas ele não é usado: os experimentos
-   rodam no env `jev`, de Python 3.12.
+   rodam no env `envs/jev`, de Python 3.12, dentro do projeto.
 
     ```bash
     wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -O ~/miniconda.sh && bash ~/miniconda.sh -b -p ~/miniconda3
     ```
 
-3. **Env `jev`** (Python 3.12, com o `gcc` que o Triton usa):
+3. **Env `envs/jev`** (Python 3.12, com o `gcc` que o Triton usa), dentro da pasta do projeto:
 
     ```bash
-    ~/miniconda3/bin/conda create -y -n jev --override-channels -c conda-forge python=3.12 gcc gxx
+    ~/miniconda3/bin/conda create -y -p envs/jev --override-channels -c conda-forge python=3.12 gcc gxx
     ```
 
 4. **PyTorch.** Use a build de CUDA que o driver suporta: `cu130` se o `nvidia-smi` mostrar CUDA ≥ 13.0, `cu128`
    se mostrar 12.8 ou 12.9, e `cu126` se mostrar 12.6 ou 12.7. Troque o `cu130` no comando:
 
     ```bash
-    ~/miniconda3/envs/jev/bin/python -m pip install --index-url https://download.pytorch.org/whl/cu130 "torch==2.11.0" "torchvision==0.26.0"
+    envs/jev/bin/python -m pip install --index-url https://download.pytorch.org/whl/cu130 "torch==2.11.0" "torchvision==0.26.0"
     ```
 
 5. **Resto das dependências:**
 
     ```bash
-    ~/miniconda3/envs/jev/bin/python -m pip install "transformers==5.14.1" "accelerate==1.15.0" "bitsandbytes==0.49.2" "huggingface-hub==1.33.0" safetensors "openai>=1.40" flash-linear-attention pillow
+    envs/jev/bin/python -m pip install "transformers==5.14.1" "accelerate==1.15.0" "bitsandbytes==0.49.2" "huggingface-hub==1.33.0" safetensors "openai>=1.40" flash-linear-attention pillow
     ```
 
 6. **Conferir o ambiente** (deve mostrar a GPU com ~48 GB e `bf16 True`):
 
     ```bash
-    ~/miniconda3/envs/jev/bin/python -c "import torch, transformers, bitsandbytes, fla; print(torch.__version__, torch.cuda.get_device_name(0), round(torch.cuda.get_device_properties(0).total_memory/2**30), 'GB', 'bf16', torch.cuda.is_bf16_supported())"
+    envs/jev/bin/python -c "import torch, transformers, bitsandbytes, fla; print(torch.__version__, torch.cuda.get_device_name(0), round(torch.cuda.get_device_properties(0).total_memory/2**30), 'GB', 'bf16', torch.cuda.is_bf16_supported())"
     ```
 
 7. **Dados.** Baixe os datasets e confira que são idênticos aos da máquina local (todas as linhas devem dar `OK`):
 
     ```bash
-    ~/miniconda3/envs/jev/bin/python download_data.py && md5sum -c benchmarks/data.md5
+    envs/jev/bin/python download_data.py && md5sum -c benchmarks/data.md5
     ```
 
-8. **Teste curto** (20 claims do SciFact). A 1ª vez baixa os ~55 GB de pesos para `~/hf-cache`; para outro disco,
+8. **Teste curto** (20 claims do SciFact). A 1ª vez baixa os ~55 GB de pesos para `hf-cache/`, dentro do projeto; para outro disco,
    defina `JEV_HF_HOME=/caminho`. Com mais de uma GPU, escolha a placa com `CUDA_VISIBLE_DEVICES=<n>`.
 
     ```bash
@@ -241,25 +247,25 @@ as flags dos cards, roda os 5 datasets e para os servidores no fim.
   checkpoint FP8: o vLLM lê os pesos em bf16 (54 GB) e quantiza ao carregar. Não testamos se isso cabe em 48 GB.
 - Uma leitura por pergunta (sem o "read twice", que custa ~3,3× o tempo). Licença dos pesos: CC BY-NC 4.0.
 
-Passo a passo, com o env `jev` e os dados já prontos (passos 1 a 7 do Clef acima):
+Passo a passo, com o env `envs/jev` e os dados já prontos (passos 1 a 7 do Clef acima):
 
 1. **GPU.** O FP8 do vLLM precisa de uma placa Ampere ou mais nova (A6000, A40, L40S, RTX 6000 Ada). Numa Turing
    (Quadro RTX 8000) não roda.
 
-2. **Env `openjev` com o vLLM**, separado do `jev` (o vLLM traz o próprio torch). Versões travadas como no card:
+2. **Env `envs/openjev` com o vLLM**, separado do `envs/jev` (o vLLM traz o próprio torch). Versões travadas como no card:
 
     ```bash
-    ~/miniconda3/bin/conda create -y -n openjev --override-channels -c conda-forge python=3.12 gcc gxx
+    ~/miniconda3/bin/conda create -y -p envs/openjev --override-channels -c conda-forge python=3.12 gcc gxx
     ```
 
     ```bash
-    ~/miniconda3/envs/openjev/bin/python -m pip install "vllm==0.29.0" "openai==3.16.2" "httpx==0.28.1" "transformers==5.17.0" "zstandard==0.25.0"
+    envs/openjev/bin/python -m pip install "vllm==0.29.0" "openai==3.16.2" "httpx==0.28.1" "transformers==5.17.0" "zstandard==0.25.0"
     ```
 
     Se o vLLM não instalar ou não achar a GPU (driver antigo), o card usou o container oficial
     `vllm/vllm-openai:v0.29.0`.
 
-3. **Teste curto** (20 claims do SciFact). A 1ª vez baixa ~29 GB para `~/hf-cache` (ou `JEV_HF_HOME`); o vLLM leva
+3. **Teste curto** (20 claims do SciFact). A 1ª vez baixa ~29 GB para `hf-cache/` (ou `JEV_HF_HOME`); o vLLM leva
    alguns minutos para subir. Com mais de uma GPU, ponha `CUDA_VISIBLE_DEVICES=<n>` na frente.
 
     ```bash
@@ -352,7 +358,7 @@ Todos sem modo raciocínio (veredito direto).
     Qwen3.5-4B (9,3 GB) mais o adapter.
   - Precisam de **GPU** para ter velocidade de experimento. Na CPU levam vários segundos por claim.
   - **Status (18/11/2026): integração ainda não validada ponta a ponta.** O código monta a mesma requisição dos
-    outros System One, e os pacotes e pesos estão instalados em `~/venvs/s1` e `~/hf-cache`. Mas o teste na CPU
+    outros System One, e os pacotes e pesos estão instalados em `~/venvs/s1` e `hf-cache/`. Mas o teste na CPU
     não terminou, porque os kernels do Qwen3.5 (flash-linear-attention) só rodam na GPU, e a GPU estava ocupada.
     Antes de rodar tudo, teste com `--limit 5`.
 - **Clef e Clef-Flash (Cloudflare, System One abertos)**: [`Cloudflare/clef-flash`](https://huggingface.co/Cloudflare/clef-flash)
