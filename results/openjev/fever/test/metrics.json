@@ -1,0 +1,76 @@
+{
+  "n": 9908,
+  "accuracy": 0.8244,
+  "macro_f1": 0.8159,
+  "micro_f1": 0.8244,
+  "invalid": 0,
+  "per_class": {
+    "SUPPORTS": {
+      "precision": 0.8499,
+      "recall": 0.9543,
+      "f1": 0.8991,
+      "support": 3305
+    },
+    "REFUTES": {
+      "precision": 0.7547,
+      "recall": 0.9341,
+      "f1": 0.8349,
+      "support": 3294
+    },
+    "NOT ENOUGH INFO": {
+      "precision": 0.9137,
+      "recall": 0.5854,
+      "f1": 0.7136,
+      "support": 3309
+    }
+  },
+  "confusion": {
+    "SUPPORTS": {
+      "SUPPORTS": 3154,
+      "REFUTES": 82,
+      "NOT ENOUGH INFO": 69,
+      "INVALID": 0
+    },
+    "REFUTES": {
+      "SUPPORTS": 103,
+      "REFUTES": 3077,
+      "NOT ENOUGH INFO": 114,
+      "INVALID": 0
+    },
+    "NOT ENOUGH INFO": {
+      "SUPPORTS": 454,
+      "REFUTES": 918,
+      "NOT ENOUGH INFO": 1937,
+      "INVALID": 0
+    }
+  },
+  "api_usage": {
+    "requests": 9908,
+    "input_tokens": 4915458,
+    "output_tokens": 0
+  },
+  "parsed_by": {
+    "verdict": 0,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 9908,
+    "none": 0
+  },
+  "model": "openjev",
+  "model_config": {
+    "backend": "jev",
+    "model": "openjev",
+    "base_url": "http://127.0.0.1:35305/v1/systemone",
+    "api_key_env": null,
+    "concurrency": 16,
+    "timeout": 600
+  },
+  "dataset": "fever",
+  "split": "test",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-28T19:27:42"
+}

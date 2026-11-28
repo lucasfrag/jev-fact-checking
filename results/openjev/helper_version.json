@@ -1,0 +1,1 @@
+{"model_dir": "b273c468cdc86e75207b94e809052e36ffa17d31", "T": 0.85, "noul_t": 1.829074, "noul_bias": 0.0, "flags": {"perms": 1, "stagger": true, "loop_break": false, "compact": false, "compact_cap": 0, "layout": "", "pad": 0, "targeted": true, "instr_style": "pyrepr"}, "shim_file": "shim.py", "shim_sha256": "81a22f1b1b8912a465059207ef9f60b7c6c16b4de6372305d867efbe38a1987a"}

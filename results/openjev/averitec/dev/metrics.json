@@ -1,0 +1,92 @@
+{
+  "n": 500,
+  "accuracy": 0.854,
+  "macro_f1": 0.6738,
+  "micro_f1": 0.854,
+  "invalid": 0,
+  "per_class": {
+    "Supported": {
+      "precision": 0.8692,
+      "recall": 0.9262,
+      "f1": 0.8968,
+      "support": 122
+    },
+    "Refuted": {
+      "precision": 0.8931,
+      "recall": 0.9311,
+      "f1": 0.9117,
+      "support": 305
+    },
+    "Not Enough Evidence": {
+      "precision": 0.5227,
+      "recall": 0.6571,
+      "f1": 0.5823,
+      "support": 35
+    },
+    "Conflicting Evidence/Cherrypicking": {
+      "precision": 0.875,
+      "recall": 0.1842,
+      "f1": 0.3043,
+      "support": 38
+    }
+  },
+  "confusion": {
+    "Supported": {
+      "Supported": 113,
+      "Refuted": 6,
+      "Not Enough Evidence": 3,
+      "Conflicting Evidence/Cherrypicking": 0,
+      "INVALID": 0
+    },
+    "Refuted": {
+      "Supported": 5,
+      "Refuted": 284,
+      "Not Enough Evidence": 15,
+      "Conflicting Evidence/Cherrypicking": 1,
+      "INVALID": 0
+    },
+    "Not Enough Evidence": {
+      "Supported": 3,
+      "Refuted": 9,
+      "Not Enough Evidence": 23,
+      "Conflicting Evidence/Cherrypicking": 0,
+      "INVALID": 0
+    },
+    "Conflicting Evidence/Cherrypicking": {
+      "Supported": 9,
+      "Refuted": 19,
+      "Not Enough Evidence": 3,
+      "Conflicting Evidence/Cherrypicking": 7,
+      "INVALID": 0
+    }
+  },
+  "api_usage": {
+    "requests": 500,
+    "input_tokens": 311093,
+    "output_tokens": 0
+  },
+  "parsed_by": {
+    "verdict": 0,
+    "exact": 0,
+    "fallback": 0,
+    "structured": 500,
+    "none": 0
+  },
+  "model": "openjev",
+  "model_config": {
+    "backend": "jev",
+    "model": "openjev",
+    "base_url": "http://127.0.0.1:35305/v1/systemone",
+    "api_key_env": null,
+    "concurrency": 16,
+    "timeout": 600
+  },
+  "dataset": "averitec",
+  "split": "dev",
+  "limit": null,
+  "seed": 0,
+  "output_format": "justification",
+  "include_metadata": true,
+  "missing": 0,
+  "timestamp": "2026-11-28T18:17:55"
+}
